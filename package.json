@@ -1,0 +1,19 @@
+{
+  "name": "mandi-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Haji Wajid Ali Goods mandi (freight and arhat) app, replacing the MS Access app",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}
