@@ -38,6 +38,7 @@ import {
   type VoucherType,
   type SummaryHeaderInput,
 } from "../src/lib/rules";
+import { loadEnv } from "./load-env";
 
 type Src = "db2019" | "db2022";
 type Row = Record<string, string>;
@@ -703,6 +704,7 @@ export async function migrateAccess(url: string, dirs: Record<Src, string>, opts
 }
 
 if (process.argv[1] && import.meta.filename === process.argv[1]) {
+  loadEnv();
   const args = process.argv.slice(2);
   const positional = args.filter((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--report");
   const reportPath = args.includes("--report") ? args[args.indexOf("--report") + 1]! : "migration-report.md";

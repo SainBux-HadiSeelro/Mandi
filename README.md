@@ -27,6 +27,14 @@ so set `APP_URL` to the public address when the app is online.
 
 Behind https, the session cookie is marked secure automatically (`x-forwarded-proto: https`), or set `COOKIE_SECURE=true`.
 
+## Running on a Windows PC
+
+The `npm run migrate`, `create-admin` and Access import scripts read `.env` from the project folder, so put
+`DATABASE_URL` and `SESSION_SECRET` there once. After `npm run build`, double-click `start-mandi.bat`: it starts the
+app on port 3000 in a minimised "Mandi" window and opens the login page. Shell scripts are checked out with LF line
+endings (see `.gitattributes`), so they run under WSL or Git Bash. Exporting the old `.mdb` files needs `mdbtools`,
+which runs inside WSL (Ubuntu).
+
 ## Backups
 
 `scripts/backup.sh` makes a full `pg_dump` and keeps 30 days; schedule it nightly and copy the folder off the PC.
