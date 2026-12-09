@@ -97,7 +97,10 @@ describeDb("Phase 3: bills and khata (spec 08)", () => {
     const p = await verifyShare(tok);
     expect(p?.r).toBe("waybill");
     expect(p!.exp - Date.now()).toBeGreaterThan(6.99 * 86_400_000);
-    expect(await verifyShare(tok.replace(/.$/, (c) => (c === "A" ? "B" : "A")))).toBeNull();
+    // Tamper a middle character of the signature: the last base64url character carries
+    // unused padding bits, so changing it can decode to the same bytes.
+    const i = tok.indexOf(".") + 5;
+    expect(await verifyShare(tok.slice(0, i) + (tok[i] === "A" ? "B" : "A") + tok.slice(i + 1))).toBeNull();
     const [body, sig] = tok.split(".");
     const forged = Buffer.from(JSON.stringify({ r: "waybill", p: { id: "1" }, exp: Date.now() + 1e9 })).toString("base64url");
     expect(await verifyShare(`${forged}.${sig}`)).toBeNull();

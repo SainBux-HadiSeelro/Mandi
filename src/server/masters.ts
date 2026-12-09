@@ -121,7 +121,35 @@ export async function saveMaster(actor: Actor, table: MasterTable, input: unknow
   requirePermission(actor.role, cfg.add);
   const row = parse(cfg.schema, input) as Record<string, unknown> & { id: number | null };
   requirePermission(actor.role, row.id ? cfg.edit : cfg.add);
-  return tx((c) => upsert(c, actor, table, row));
+  return tx(async (c) => {
+    if (table === "accounts") await checkAccount(c, row as z.infer<typeof accountSchema>);
+    return upsert(c, actor, table, row);
+  });
+}
+
+/**
+ * Chart of accounts rules: a parent may not be the account itself or one of
+ * its own children, and the control/cash flags cannot change once the
+ * account has ledger entries (old rows would break the AR/AP party rule).
+ */
+async function checkAccount(c: Db, a: z.infer<typeof accountSchema>) {
+  if (a.parent_id && a.id) {
+    if (a.parent_id === a.id) throw new AppError("کھاتہ اپنا ہی پیرنٹ نہیں ہو سکتا / An account cannot be its own parent", { parent_id: "Parent" });
+    const loop = await one<{ hit: boolean }>(
+      `WITH RECURSIVE up(id, parent_id, depth) AS (
+         SELECT id, parent_id, 1 FROM accounts WHERE id = $1
+         UNION ALL SELECT x.id, x.parent_id, up.depth + 1 FROM accounts x JOIN up ON x.id = up.parent_id WHERE up.depth < 50
+       ) SELECT bool_or(id = $2) AS hit FROM up`, [a.parent_id, a.id], c);
+    if (loop?.hit) throw new AppError("یہ پیرنٹ اسی کھاتے کے نیچے ہے، چکر بن جائے گا / That parent is under this account (it would make a loop)", { parent_id: "Parent" });
+  }
+  if (a.id) {
+    const cur = await one<{ is_control: boolean; is_cash: boolean; used: boolean }>(
+      "SELECT is_control, is_cash, EXISTS (SELECT 1 FROM ledger_entries WHERE account_id = $1) AS used FROM accounts WHERE id = $1", [a.id], c);
+    if (cur?.used && (cur.is_control !== a.is_control || cur.is_cash !== a.is_cash)) {
+      throw new AppError("اس کھاتے میں اندراج ہیں؛ کنٹرول یا نقد کی نشانی نہیں بدل سکتی / This account has entries; its control and cash flags cannot change",
+        { [cur.is_control !== a.is_control ? "is_control" : "is_cash"]: "Locked" });
+    }
+  }
 }
 
 /** Deactivate or reactivate. Always allowed for editors, even with entries. */
