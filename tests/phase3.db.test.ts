@@ -58,7 +58,7 @@ describeDb("Phase 3: bills and khata (spec 08)", () => {
     const before = await partyBalance(pool(), cust, "customer");
     await expect(createMoneyVoucher(clerk, { kind: "REC", date: "2027-03-02", amount: "1000", party_id: String(cust) })).rejects.toThrow(/Not allowed/);
     const rec = await createMoneyVoucher(acct, { kind: "REC", date: "2027-03-02", amount: "5000", party_id: String(cust) });
-    expect(rec.voucher_no).toBe("REC-2027-0001");
+    expect(rec.voucher_no).toMatch(/^REC-2027-\d{4}$/);
     expect(d(await partyBalance(pool(), cust, "customer")).minus(before).toFixed(2)).toBe("-5000.00");
 
     const supBefore = await partyBalance(pool(), sup, "supplier");

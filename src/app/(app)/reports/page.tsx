@@ -9,6 +9,8 @@ export default async function ReportsPage() {
     ["mandi", t("mandi_copy")],
     ["zamindar", t("zamindar_copy")],
     ["statement", `${t("customer_statement")} / ${t("supplier_statement")}`],
+    ["trial-balance", t("trial_balance")],
+    ["profit", t("profit_report")],
   ] as const;
   return (
     <>

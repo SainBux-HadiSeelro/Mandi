@@ -74,3 +74,19 @@ export async function reverseVoucherAction(id: number, reason: string) {
   if (r.ok) revalidatePath("/ledger", "layout");
   return r;
 }
+
+export async function journalAction(input: unknown) {
+  const u = await actor();
+  const { createJournal } = await import("@/server/accounts-reports");
+  const r = await run(() => createJournal(u, input));
+  if (r.ok) revalidatePath("/vouchers");
+  return r;
+}
+
+export async function settingsAction(_prev: Result<void> | null, fd: FormData): Promise<Result<void>> {
+  const u = await actor();
+  const { updateSettings } = await import("@/server/accounts-reports");
+  const r = await run(() => updateSettings(u, formToObject(fd)));
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}

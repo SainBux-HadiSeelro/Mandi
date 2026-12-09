@@ -27,6 +27,11 @@ so set `APP_URL` to the public address when the app is online.
 
 Behind https, the session cookie is marked secure automatically (`x-forwarded-proto: https`), or set `COOKIE_SECURE=true`.
 
+## Backups
+
+`scripts/backup.sh` makes a full `pg_dump` and keeps 30 days; schedule it nightly and copy the folder off the PC.
+Admins can also download a zip of CSVs from Settings.
+
 ## Tests
 
 ```bash
@@ -50,4 +55,5 @@ TEST_DATABASE_URL=postgres://... npm test  # + database tests (the database is w
 - [x] Phase 2: summaries and posting (entry form, finalize, reverse, finalize-by-date, dashboard)
 - [x] Phase 3: bills and khata (waybill, Mandi/Zamindar copy, statements, receipts/payments, PDF, WhatsApp links)
 - [ ] Phase 4: migration from Access (needs the .mdb files)
-- [ ] Phase 5: accounts and extras
+- [x] Phase 5: accounts and extras (cash book, journal vouchers, trial balance, profit report, period lock, CSV backup, nightly pg_dump script)
+- [ ] Later: challans, transfers screen, bardana, receivables/payables by area, rate list, unposted summaries report, migration review screens
