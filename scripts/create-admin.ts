@@ -4,6 +4,9 @@
  */
 import bcrypt from "bcryptjs";
 import pg from "pg";
+import { loadEnv } from "./load-env";
+
+loadEnv();
 
 const [username, password, name] = process.argv.slice(2);
 if (!username || !password || password.length < 8) {

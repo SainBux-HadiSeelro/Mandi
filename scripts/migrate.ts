@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
+import { loadEnv } from "./load-env";
 
 export async function migrate(url: string, log = console.log): Promise<void> {
   const client = new pg.Client({ connectionString: url });
@@ -34,6 +35,7 @@ export async function migrate(url: string, log = console.log): Promise<void> {
 }
 
 if (process.argv[1] && import.meta.filename === process.argv[1]) {
+  loadEnv();
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
   migrate(url).then(() => console.log("migrations done"), (e) => {

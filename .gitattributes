@@ -1,0 +1,4 @@
+# Shell scripts must keep LF endings, even when cloned on Windows (bash rejects CRLF).
+*.sh  text eol=lf
+# Windows batch files keep CRLF.
+*.bat text eol=crlf
