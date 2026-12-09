@@ -74,7 +74,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
             {rows.slice(0, PAGE_SIZE).map((r) => (
               <tr key={r.id} className={r.active ? "" : "inactive"}>
                 <td>{r.code}</td>
-                <td><Link href={`/parties/${r.id}`}>{r.name}</Link></td>
+                <td><Link href={`/parties/${r.id}`}>{r.name}</Link> · <Link href={`/ledger/${r.id}`} className="muted">{t("khata")}</Link></td>
                 <td>{[r.is_customer && t("is_customer"), r.is_supplier && t("is_supplier")].filter(Boolean).join("، ")}</td>
                 <td>{r.area}</td>
                 <td className="num">{r.mobile}</td>

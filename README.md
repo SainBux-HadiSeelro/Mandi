@@ -20,6 +20,11 @@ npm run build && npm start    # or: npm run dev
 Open http://localhost:3000 and log in. Urdu (right-to-left) is the default; the switch in the top bar changes to English
 and stays on the same screen.
 
+**PDFs:** set `CHROME_PATH` to a Chrome/Chromium binary (e.g. `/usr/bin/google-chrome`) and bills and statements are
+rendered to PDF on the server with the Nastaliq font embedded. Without it, the PDF button opens the print page and the
+browser's *Print → Save as PDF* does the same job. WhatsApp links point to `APP_URL` (or the host the app is reached on),
+so set `APP_URL` to the public address when the app is online.
+
 Behind https, the session cookie is marked secure automatically (`x-forwarded-proto: https`), or set `COOKIE_SECURE=true`.
 
 ## Tests
@@ -43,6 +48,6 @@ TEST_DATABASE_URL=postgres://... npm test  # + database tests (the database is w
 
 - [x] Phase 1: foundation (login, 4 roles, lockout, audit log, Urdu/English, masters, rates)
 - [x] Phase 2: summaries and posting (entry form, finalize, reverse, finalize-by-date, dashboard)
-- [ ] Phase 3: bills and khata
+- [x] Phase 3: bills and khata (waybill, Mandi/Zamindar copy, statements, receipts/payments, PDF, WhatsApp links)
 - [ ] Phase 4: migration from Access (needs the .mdb files)
 - [ ] Phase 5: accounts and extras

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { computeSummary, type SummaryTotals } from "@/lib/rules";
 import type { Key } from "@/lib/i18n";
+import { ReportButtons } from "@/components/ReportButtons";
 import { lineDefaultsAction, reverseSummaryAction, saveAndFinalizeAction, saveSummaryAction } from "@/app/summary-actions";
 
 type Opt = { id: number; label: string };
@@ -392,6 +393,7 @@ export function SummaryForm({ initial, areas, customers, suppliers, products, pa
       <div className="actions">
         {!isFinal && can.draft && <button type="button" disabled={pending} onClick={() => save(false)}>{L.save_draft}</button>}
         {!isFinal && can.finalize && <button type="button" className="secondary" disabled={pending} onClick={() => save(true)}>{L.finalize}</button>}
+        {h.id && <ReportButtons report="waybill" params={{ id: String(h.id) }} labels={{ view: L.print, pdf: L.pdf, whatsapp: L.whatsapp_send }} />}
         {isFinal && can.reverse && (
           <span style={{ display: "inline-flex", gap: "0.5rem" }}>
             <input placeholder={L.reverse_reason} value={reason} onChange={(e) => setReason(e.target.value)} />

@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/products/rates">{t("rates")}</Link>
         <Link href="/areas">{t("areas")}</Link>
         <Link href="/accounts">{t("accounts")}</Link>
+        <Link href="/reports">{t("reports")}</Link>
         {can(user.role, "admin") && <Link href="/settings/users">{t("users")}</Link>}
       </nav>
       <main>{children}</main>
