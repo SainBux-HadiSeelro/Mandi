@@ -28,3 +28,10 @@ Thumbs.db
 .idea/
 next-env.d.ts
 *.tsbuildinfo
+
+# Customer data: never commit
+staging/
+*.mdb
+*.accdb
+*.ldb
+migration-report*.md

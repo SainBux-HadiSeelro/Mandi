@@ -10,6 +10,7 @@
     "start": "next start",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:create-admin": "tsx scripts/create-admin.ts",
+    "db:import-access": "tsx scripts/migrate-access.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
@@ -17,6 +18,7 @@
   "dependencies": {
     "@fontsource/noto-nastaliq-urdu": "^5.3.1",
     "bcryptjs": "^3.0.3",
+    "csv-parse": "^6.2.1",
     "decimal.js": "^10.6.0",
     "fflate": "^0.8.4",
     "next": "^16.5.1",

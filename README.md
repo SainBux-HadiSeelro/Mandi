@@ -49,11 +49,30 @@ TEST_DATABASE_URL=postgres://... npm test  # + database tests (the database is w
 | `src/server/*` | Service functions: role check → validate → one transaction → audit log (spec 05 §5.1) |
 | `src/app/(app)/*` | Screens (spec 04) |
 
+## Moving the old Access data (spec 07)
+
+Run this once, on an empty database, before anyone starts entering new data. Work on copies of the .mdb files and keep the CSVs out of git (`staging/` is ignored).
+
+```bash
+sudo apt install mdbtools
+scripts/export-access.sh "copy of HAJIWAJIDDB 2019.mdb" staging/db2019
+scripts/export-access.sh "copy of HAJIWAJIDDB 2021.mdb" staging/db2022
+npm run db:migrate
+DATABASE_URL=... npm run db:import-access -- staging/db2019 staging/db2022 --report staging/migration-report.md
+```
+
+Everything runs in one transaction. If any check in spec 07 §7.3 fails (counts, Σ PLoss, balanced vouchers, trial balance, party balances), nothing is saved and the report says which check failed. What the import does with the old data:
+
+- Masters with the same name (after the Urdu letter clean-up) become one record; customers that are also suppliers become one party.
+- Summaries keep their old id as `L19-<id>` / `L22-<id>`; the old PLoss is kept in `legacy_profit` and the report lists every summary whose recomputed profit differs.
+- The old GL is not double-entry. A one-row ARJ/APJ entry is joined with its CB row; any remaining difference goes to account 9990 "Legacy clearing" for review.
+- Summaries posted in an old batch are linked to that voucher. Unposted 2022 summaries are posted now (`legacy_ref = auto-2026`) unless you pass `--no-post-unposted`.
+
 ## Build status by phase (spec 08)
 
 - [x] Phase 1: foundation (login, 4 roles, lockout, audit log, Urdu/English, masters, rates)
 - [x] Phase 2: summaries and posting (entry form, finalize, reverse, finalize-by-date, dashboard)
 - [x] Phase 3: bills and khata (waybill, Mandi/Zamindar copy, statements, receipts/payments, PDF, WhatsApp links)
-- [ ] Phase 4: migration from Access (needs the .mdb files)
+- [x] Phase 4: migration from Access (see "Moving the old Access data" below)
 - [x] Phase 5: accounts and extras (cash book, journal vouchers, trial balance, profit report, period lock, CSV backup, nightly pg_dump script)
 - [ ] Later: challans, transfers screen, bardana, receivables/payables by area, rate list, unposted summaries report, migration review screens
