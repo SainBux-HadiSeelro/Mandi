@@ -4,7 +4,7 @@ import { businessToday } from "@/lib/rules";
 import { currentUser } from "@/server/auth";
 import { pool } from "@/server/db";
 import { getT } from "@/server/lang";
-import { firm, mandiCopy, REPORTS, statementReport, waybill, zamindarCopy, type ReportName } from "@/server/reports";
+import { firm, isTableReport, mandiCopy, REPORTS, statementReport, tableReport, waybill, zamindarCopy, type ReportName } from "@/server/reports";
 import { verifyShare } from "@/server/share";
 import { PrintButton } from "../PrintButton";
 import "../print.css";
@@ -53,7 +53,48 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
   );
 
   let body: React.ReactNode;
-  if (name === "waybill") {
+  if (isTableReport(name)) {
+    const r = await tableReport(db, name, p, today);
+    if (!r) notFound();
+    const cell = (v: string | number | null | undefined, num?: boolean) => (num ? n(v) : (v ?? ""));
+    body = (
+      <>
+        <Head title={`${t(r.title)}${r.subtitle ? ` · ${r.subtitle}` : ""}`} />
+        {r.meta.length > 0 && (
+          <div className="meta">
+            {r.meta.filter(([, v]) => v !== null && v !== "").map(([k, v]) => (
+              <div key={k}>{t(k)}: <b className={typeof v === "number" || /^-?\d+(\.\d+)?$/.test(String(v)) ? "num" : ""}>{/^-?\d+(\.\d+)?$/.test(String(v)) ? n(v) : k === "status" ? t(v as "draft") : v}</b></div>
+            ))}
+          </div>
+        )}
+        {r.sections.map((sec, si) => (
+          <div key={si}>
+            {sec.heading && <div className="group">{t(sec.heading)}</div>}
+            <table>
+              <thead><tr>{sec.columns.map((c) => <th key={c.key} className={c.num ? "num" : ""}>{t(c.label)}</th>)}</tr></thead>
+              <tbody>
+                {sec.groups.map((g, gi) => [
+                  g.title ? <tr key={`h${gi}`} className="sub"><td colSpan={sec.columns.length}>{g.title}</td></tr> : null,
+                  ...g.rows.map((row, ri) => (
+                    <tr key={`${gi}-${ri}`}>{sec.columns.map((c) => <td key={c.key} className={c.num ? "num" : ""} dir={c.ltr ? "ltr" : undefined}>{cell(row[c.key], c.num)}</td>)}</tr>
+                  )),
+                  g.total ? (
+                    <tr key={`t${gi}`} className="sub">{sec.columns.map((c, ci) => <td key={c.key} className="num">{ci === 0 ? t("total") : g.total![c.key] !== undefined ? n(g.total![c.key]) : ""}</td>)}</tr>
+                  ) : null,
+                ])}
+                {sec.groups.every((g) => g.rows.length === 0) && <tr><td colSpan={sec.columns.length}>{t("no_rows")}</td></tr>}
+                {sec.total && (
+                  <tr className="sub">{sec.columns.map((c, ci) => <td key={c.key} className="num">{ci === 0 ? t("grand_total") : sec.total![c.key] !== undefined ? n(sec.total![c.key]) : ""}</td>)}</tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        ))}
+        {r.words && <div className="words">{r.words}</div>}
+        <Foot />
+      </>
+    );
+  } else if (name === "waybill") {
     const w = await waybill(db, Number(p.id) || 0);
     if (!w) notFound();
     const s = w.s;

@@ -75,4 +75,5 @@ Everything runs in one transaction. If any check in spec 07 §7.3 fails (counts,
 - [x] Phase 3: bills and khata (waybill, Mandi/Zamindar copy, statements, receipts/payments, PDF, WhatsApp links)
 - [x] Phase 4: migration from Access (see "Moving the old Access data" below)
 - [x] Phase 5: accounts and extras (cash book, journal vouchers, trial balance, profit report, period lock, CSV backup, nightly pg_dump script)
-- [ ] Later: challans, transfers screen, bardana, receivables/payables by area, rate list, unposted summaries report, migration review screens
+- [x] Phase 6: challans (CHN voucher), transfers list, bardana (BRD voucher when billed), reports 6, 7, 9, 12–15
+- [ ] Later: migration review screens (6450 reassignment, near-duplicate masters, profit differences)

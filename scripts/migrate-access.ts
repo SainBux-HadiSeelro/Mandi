@@ -132,7 +132,7 @@ export async function migrateAccess(url: string, dirs: Record<Src, string>, opts
   const data: Record<Src, Record<string, Row[]>> = { db2019: {}, db2022: {} };
   const tables = ["Regions", "Areas", "Locality", "Categories", "Product Description", "Products", "Prices", "SupplierPrices",
     "Customers", "Suppliers", "Chart of Accounts", "Summeries", "Summary Details", "Summary Details Sub", "Transfers",
-    "Challans", "ChallanDetails", "GL TRansactions"];
+    "Challans", "ChallanDetails", "GL TRansactions", "BardanaItems", "BardanaTrans", "BardanaTransDetails"];
   for (const src of ["db2019", "db2022"] as Src[]) for (const t of tables) data[src][t] = readTable(dirs[src], t);
 
   try {
@@ -150,7 +150,7 @@ export async function migrateAccess(url: string, dirs: Record<Src, string>, opts
       for (const r of D["Regions"]!) {
         const name = normName(r.RegionName) || `ریجن ${r.RegionID}`;
         let id = regions.get(name);
-        if (!id) { id = await ins(x, "regions", { name, include_in_ar: r.SelectAR !== "0", work_day: txt(r.WorkDay), legacy_source: src, legacy_id: Number(r.RegionID) }); regions.set(name, id); }
+        if (!id) { id = await ins(x, "regions", { name, include_in_ar: true, work_day: txt(r.WorkDay), legacy_source: src, legacy_id: Number(r.RegionID) }); regions.set(name, id); }
         await mapId(x, src, "regions", r.RegionID!, id);
       }
       for (const r of D["Areas"]!) {
@@ -241,7 +241,7 @@ export async function migrateAccess(url: string, dirs: Record<Src, string>, opts
           locality_id: x.idMap.get(key(src, "localities", r.LocalityID ?? "")) ?? null,
           phone: txt(r.Phone)?.slice(0, 24) ?? null, phone2: txt(r.Phone2)?.slice(0, 24) ?? null,
           mobile: txt(r.MoblieNo)?.slice(0, 24) ?? null, whatsapp: null,
-          is_customer: isC, is_supplier: isS, include_in_ar: r.PrintAR ? r.PrintAR !== "0" : true,
+          is_customer: isC, is_supplier: isS, include_in_ar: true, // old PrintAR/SelectAR were print-selection ticks (all 0), not "leave out of AR"
           default_local_freight: num(r.LocFreight), default_mazdoori: num(r.Mazdoori), default_return_rate: num(r.Return),
           business_type: txt(r.TypeOfBusiness), legacy_source: src, legacy_id: Number(r[idCol]),
         });
@@ -327,6 +327,38 @@ export async function migrateAccess(url: string, dirs: Record<Src, string>, opts
           van_mazdoori: num(r.SummMazdoori), status: r.Post === "1" ? "final" : "draft", legacy_source: src, legacy_id: Number(r.ChallanID),
         });
         await mapId(x, src, "challans", r.ChallanID!, id);
+      }
+    }
+
+    /* ---------------- bardana (items, and the old BDI invoices as "out" moves; their GL rows come in below) ---------------- */
+    const bItems = new ByName();
+    for (const r of (await c.query("SELECT id, name FROM bardana_items")).rows) bItems.set(r.name, r.id);
+    for (const src of ["db2019", "db2022"] as Src[]) {
+      for (const r of data[src]["BardanaItems"]!) {
+        const name = normName(r.BardanaName) || `باردانہ ${r.BardanaID}`;
+        let id = bItems.get(name);
+        if (!id) { id = await ins(x, "bardana_items", { name, legacy_source: src, legacy_id: Number(r.BardanaID) }); bItems.set(name, id); }
+        await mapId(x, src, "bardana_items", r.BardanaID!, id);
+      }
+      const linesByTr = new Map<string, Row[]>();
+      for (const l of data[src]["BardanaTransDetails"]!) linesByTr.set(l.TRID!, [...(linesByTr.get(l.TRID!) ?? []), l]);
+      for (const r of data[src]["BardanaTrans"]!) {
+        const date = accessDate(r.TRDate);
+        const lines = (linesByTr.get(r.TRID!) ?? []).filter((l) => Number(l.Quantity) > 0);
+        if (!date || lines.length === 0) { log.count(`${src}: bardana entries skipped (no date or no lines)`); continue; }
+        const party = await partyFor(src, "customers", r.CustomerID || "0");
+        const supplier = r.SupplierID && r.SupplierID !== "0" ? await partyFor(src, "suppliers", r.SupplierID) : null;
+        const supName = supplier ? (await c.query("SELECT name FROM parties WHERE id = $1", [supplier])).rows[0]?.name : null;
+        const mid = await ins(x, "bardana_moves", {
+          move_no: `${TAG[src]}-BR-${r.TRID}`, date, party_id: party, direction: "out",
+          remarks: [txt(r.InvType), supName].filter(Boolean).join(" · ") || null, legacy_source: src, legacy_id: Number(r.TRID),
+        });
+        for (const l of lines) {
+          const item = x.idMap.get(key(src, "bardana_items", l.BardanaID ?? "")) ?? null;
+          if (!item) { log.count(`${src}: bardana lines skipped (item missing)`); continue; }
+          await ins(x, "bardana_move_lines", { move_id: mid, item_id: item, qty: num(l.Quantity), rate: num(l.UnitPrice || l.InvRate), legacy_source: src, legacy_id: Number(l.LID) });
+        }
+        log.count(`${src}: bardana entries imported`);
       }
     }
 

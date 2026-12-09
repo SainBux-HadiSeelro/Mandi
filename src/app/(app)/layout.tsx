@@ -21,6 +21,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <nav className="nav">
         <Link href="/dashboard">{t("dashboard")}</Link>
         <Link href="/summaries">{t("summaries")}</Link>
+        <Link href="/challans">{t("challans")}</Link>
+        <Link href="/transfers">{t("transfers_list")}</Link>
+        <Link href="/bardana">{t("bardana")}</Link>
         <Link href="/parties">{t("parties")}</Link>
         <Link href="/products">{t("products")}</Link>
         <Link href="/products/rates">{t("rates")}</Link>

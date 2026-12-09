@@ -7,12 +7,44 @@ import type { Db } from "./db-core";
 import { one, q } from "./db-core";
 import { partyBalance } from "./ledger";
 import { statement, type Kind } from "./statements";
+import {
+  bardanaBalanceReport, challanSheet, labourTransport, payablesByArea, rateList, receivablesByArea, summaryRegister, unpostedSummaries,
+  type TableReport,
+} from "./reports-extra";
+
+export const TABLE_REPORTS = ["receivables", "payables", "register", "challan", "ratelist", "unposted", "labour", "bardana"] as const;
+export type TableReportName = (typeof TABLE_REPORTS)[number];
+export const isTableReport = (r: string): r is TableReportName => (TABLE_REPORTS as readonly string[]).includes(r);
+
+/** Data for the table-shaped reports (spec 06 #6, 7, 9, 12–15). Blank dates mean today. */
+export async function tableReport(db: Db, name: TableReportName, p: Record<string, string>, today: string): Promise<TableReport | null> {
+  const id = (v: string | undefined) => (Number(v) > 0 ? Number(v) : null);
+  const from = p.from || today, to = p.to || today, asOf = p.as_of || today;
+  switch (name) {
+    case "receivables": return receivablesByArea(db, asOf, id(p.region));
+    case "payables": return payablesByArea(db, asOf);
+    case "register": return summaryRegister(db, { from, to, area: id(p.area), customer: id(p.customer), status: p.status || null });
+    case "challan": return id(p.id) ? challanSheet(db, id(p.id)!) : null;
+    case "ratelist": return id(p.area) ? rateList(db, id(p.area)!) : null;
+    case "unposted": return unpostedSummaries(db, p.from || "2000-01-01", to, today);
+    case "labour": return labourTransport(db, from, to);
+    case "bardana": return bardanaBalanceReport(db, asOf);
+  }
+}
 
 export const REPORTS = {
   waybill: { perm: "reports.bills", params: ["id"] },
   mandi: { perm: "reports.bills", params: ["supplier", "from", "to"] },
   zamindar: { perm: "reports.bills", params: ["supplier", "from", "to"] },
   statement: { perm: "reports.all", params: ["party", "kind", "from", "to"] },
+  receivables: { perm: "reports.all", params: ["as_of", "region"] },
+  payables: { perm: "reports.all", params: ["as_of"] },
+  register: { perm: "reports.all", params: ["from", "to", "area", "customer", "status"] },
+  challan: { perm: "reports.bills", params: ["id"] },
+  ratelist: { perm: "reports.bills", params: ["area"] },
+  unposted: { perm: "reports.bills", params: ["from", "to"] },
+  labour: { perm: "reports.all", params: ["from", "to"] },
+  bardana: { perm: "reports.bills", params: ["as_of"] },
 } as const;
 export type ReportName = keyof typeof REPORTS;
 
