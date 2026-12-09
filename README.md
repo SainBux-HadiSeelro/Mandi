@@ -42,7 +42,7 @@ TEST_DATABASE_URL=postgres://... npm test  # + database tests (the database is w
 ## Build status by phase (spec 08)
 
 - [x] Phase 1: foundation (login, 4 roles, lockout, audit log, Urdu/English, masters, rates)
-- [ ] Phase 2: summaries and posting
+- [x] Phase 2: summaries and posting (entry form, finalize, reverse, finalize-by-date, dashboard)
 - [ ] Phase 3: bills and khata
 - [ ] Phase 4: migration from Access (needs the .mdb files)
 - [ ] Phase 5: accounts and extras
