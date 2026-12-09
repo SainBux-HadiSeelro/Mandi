@@ -5,15 +5,40 @@
   "type": "module",
   "description": "Haji Wajid Ali Goods mandi (freight and arhat) app, replacing the MS Access app",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:create-admin": "tsx scripts/create-admin.ts",
+    "db:import-access": "tsx scripts/migrate-access.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "decimal.js": "^10.6.0"
+    "@fontsource/noto-nastaliq-urdu": "^5.3.1",
+    "bcryptjs": "^3.0.3",
+    "csv-parse": "^6.2.1",
+    "decimal.js": "^10.6.0",
+    "fflate": "^0.8.4",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
+    "puppeteer-core": "^26.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }
