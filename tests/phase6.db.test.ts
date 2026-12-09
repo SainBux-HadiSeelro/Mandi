@@ -9,7 +9,7 @@ import { tableReport } from "@/server/reports";
 import { finalizeSummary, saveSummaryDraft } from "@/server/summaries";
 import { describeDb, makeUser } from "./support/db";
 
-const D = "2028-03-02";
+const D = "2031-03-02";
 
 describeDb("Phase 6: challans, bardana and the remaining reports", () => {
   let admin: Actor, acct: Actor, clerk: Actor, viewer: Actor;
@@ -57,12 +57,12 @@ describeDb("Phase 6: challans, bardana and the remaining reports", () => {
     expect((await candidateSummaries(pool(), D, "CHN", null)).map((s) => s.id).sort()).toEqual([s1, s2].sort());
     await expect(saveChallanDraft(viewer, { date: D, summary_ids: [s1] })).rejects.toThrow(/Not allowed/);
     const c = await saveChallanDraft(clerk, { date: D, van_no: "chn-1", driver_payment: "500", driver_received: "200", van_mazdoori: "100", other_expense: "50", summary_ids: [s1, s2] });
-    expect(c.challan_no).toMatch(/^CH-2028-\d{4}$/);
+    expect(c.challan_no).toMatch(/^CH-2031-\d{4}$/);
     expect((await one<{ challan_id: number }>("SELECT challan_id FROM summaries WHERE id = $1", [s2]))!.challan_id).toBe(c.id);
     // s1 is taken now
     await expect(saveChallanDraft(clerk, { date: D, summary_ids: [s1] })).rejects.toThrow(/already in challan/);
     // wrong date
-    await expect(saveChallanDraft(clerk, { id: c.id, date: "2028-03-03", summary_ids: [s1] })).rejects.toThrow(/dated/);
+    await expect(saveChallanDraft(clerk, { id: c.id, date: "2031-03-03", summary_ids: [s1] })).rejects.toThrow(/dated/);
     await expect(finalizeChallan(clerk, c.id)).rejects.toThrow(/Not allowed/);
     await expect(finalizeChallan(acct, c.id)).rejects.toThrow(/Finalize these summaries first/);
     await finalizeSummary(acct, s2);
@@ -137,7 +137,7 @@ describeDb("Phase 6: challans, bardana and the remaining reports", () => {
     expect(reg!.sections[0]!.groups[0]!.rows).toHaveLength(3);
     expect(reg!.sections[0]!.total!.total_qty).toBe("16.00");
 
-    const un = await tableReport(pool(), "unposted", { from: D, to: D }, "2028-03-12");
+    const un = await tableReport(pool(), "unposted", { from: D, to: D }, "2031-03-12");
     const unRows = un!.sections[0]!.groups[0]!.rows;
     expect(unRows).toHaveLength(1);
     expect(unRows[0]).toMatchObject({ summary_no: expect.any(String), age: 10 });
