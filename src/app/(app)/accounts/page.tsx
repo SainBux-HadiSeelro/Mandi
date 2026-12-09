@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { RowActions } from "@/components/RowActions";
 import { can } from "@/lib/permissions";
 import { requireUser } from "@/server/auth";
@@ -16,7 +17,7 @@ export default async function AccountsPage() {
   const canEdit = can(user.role, "accounts.edit");
   return (
     <>
-      <div className="toolbar"><h1 className="grow">{t("accounts")}</h1>{canEdit && <Link className="btn" href="/accounts/new">{t("add")}</Link>}</div>
+      <div className="toolbar"><h1 className="grow">{t("accounts")}</h1>{canEdit && <Link className="btn" href="/accounts/new"><Icon name="plus" />{t("add")}</Link>}</div>
       <div className="table-wrap">
         <table>
           <thead><tr><th>{t("code")}</th><th>{t("name")}</th><th>{t("type")}</th><th>{t("report_group")}</th><th></th>{canEdit && <th>{t("actions")}</th>}</tr></thead>

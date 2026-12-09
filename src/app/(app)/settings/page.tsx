@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { labels } from "@/lib/i18n";
 import { requireUser } from "@/server/auth";
 import { one } from "@/server/db";
@@ -15,8 +16,8 @@ export default async function SettingsPage() {
       <h1>{t("settings")}</h1>
       <SettingsForm values={s ?? {}} L={labels(lang)} />
       <div className="actions">
-        <Link className="btn secondary" href="/settings/users">{t("users")}</Link>
-        <a className="btn secondary" href="/api/export/backup">{t("backup")}</a>
+        <Link className="btn secondary" href="/settings/users"><Icon name="parties" />{t("users")}</Link>
+        <a className="btn secondary" href="/api/export/backup"><Icon name="backup" />{t("backup")}</a>
       </div>
     </>
   );

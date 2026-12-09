@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions";
+import { Icon } from "@/components/Icon";
 import { LangSwitch } from "@/components/LangSwitch";
+import { NavBar, type NavItem } from "@/components/NavBar";
 import { can } from "@/lib/permissions";
 import { requireUser } from "@/server/auth";
 import { getT } from "@/server/lang";
@@ -8,33 +10,37 @@ import { getT } from "@/server/lang";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const { lang, t } = await getT();
+  const all = can(user.role, "reports.all");
+  const items: NavItem[] = [
+    { href: "/dashboard", label: t("dashboard"), icon: "dashboard", color: "#0f766e" },
+    { href: "/summaries", label: t("summaries"), icon: "summary", color: "#2563eb" },
+    { href: "/challans", label: t("challans"), icon: "challan", color: "#ea580c" },
+    { href: "/transfers", label: t("transfers_list"), icon: "transfer", color: "#7c3aed" },
+    { href: "/bardana", label: t("bardana"), icon: "bardana", color: "#a16207" },
+    { href: "/parties", label: t("parties"), icon: "parties", color: "#db2777" },
+    { href: "/products", label: t("products"), icon: "products", color: "#16a34a" },
+    { href: "/products/rates", label: t("rates"), icon: "rates", color: "#d97706" },
+    { href: "/areas", label: t("areas"), icon: "areas", color: "#dc2626" },
+    { href: "/accounts", label: t("accounts"), icon: "accounts", color: "#4f46e5" },
+    ...(all ? [
+      { href: "/cashbook", label: t("cashbook"), icon: "cashbook", color: "#059669" },
+      { href: "/vouchers", label: t("vouchers"), icon: "vouchers", color: "#0891b2" },
+    ] satisfies NavItem[] : []),
+    { href: "/reports", label: t("reports"), icon: "reports", color: "#9333ea" },
+    ...(all ? [{ href: "/review", label: t("review"), icon: "review", color: "#0d9488" }] satisfies NavItem[] : []),
+    ...(can(user.role, "admin") ? [{ href: "/settings", label: t("settings"), icon: "settings", color: "#475569" }] satisfies NavItem[] : []),
+  ];
   return (
     <>
       <header className="topbar">
-        <Link href="/dashboard" className="brand">{t("app_name")}</Link>
-        <span>{user.name} · {t(`role_${user.role}`)}</span>
+        <Link href="/dashboard" className="brand"><span className="brand-mark"><Icon name="products" size={20} /></span>{t("app_name")}</Link>
+        <span className="who"><Icon name="user" size={16} />{user.name} · {t(`role_${user.role}`)}</span>
         <LangSwitch lang={lang} label={t("language")} />
         <form action={logoutAction}>
-          <button type="submit" className="link">{t("logout")}</button>
+          <button type="submit" className="link"><Icon name="logout" size={16} />{t("logout")}</button>
         </form>
       </header>
-      <nav className="nav">
-        <Link href="/dashboard">{t("dashboard")}</Link>
-        <Link href="/summaries">{t("summaries")}</Link>
-        <Link href="/challans">{t("challans")}</Link>
-        <Link href="/transfers">{t("transfers_list")}</Link>
-        <Link href="/bardana">{t("bardana")}</Link>
-        <Link href="/parties">{t("parties")}</Link>
-        <Link href="/products">{t("products")}</Link>
-        <Link href="/products/rates">{t("rates")}</Link>
-        <Link href="/areas">{t("areas")}</Link>
-        <Link href="/accounts">{t("accounts")}</Link>
-        {can(user.role, "reports.all") && <Link href="/cashbook">{t("cashbook")}</Link>}
-        {can(user.role, "reports.all") && <Link href="/vouchers">{t("vouchers")}</Link>}
-        <Link href="/reports">{t("reports")}</Link>
-        {can(user.role, "reports.all") && <Link href="/review">{t("review")}</Link>}
-        {can(user.role, "admin") && <Link href="/settings">{t("settings")}</Link>}
-      </nav>
+      <NavBar items={items} />
       <main>{children}</main>
     </>
   );
