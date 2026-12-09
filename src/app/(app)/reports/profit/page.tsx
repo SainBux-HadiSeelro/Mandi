@@ -27,7 +27,7 @@ export default async function ProfitPage({ searchParams }: { searchParams: SP })
           <select name="group" defaultValue={r.groupBy}><option value="day">{t("day")}</option><option value="month">{t("month")}</option><option value="year">{t("year")}</option></select></div>
         <button type="submit" className="secondary">{t("search")}</button>
       </form>
-      {r.legacy6450 && <div className="msg error">{t("warn_6450")}</div>}
+      {r.legacy6450 && <div className="msg error">{t("warn_6450")} · <a href="/review/6450">{t("review_6450")}</a></div>}
       <div className="cards">
         <div className="stat"><div className="label">{t("freight_margin")}</div><div className="value num">{n(r.margin)}</div></div>
         <div className="stat"><div className="label">{t("net_profit")}</div><div className="value num">{n(r.net)}</div></div>

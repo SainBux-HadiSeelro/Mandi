@@ -76,4 +76,4 @@ Everything runs in one transaction. If any check in spec 07 §7.3 fails (counts,
 - [x] Phase 4: migration from Access (see "Moving the old Access data" below)
 - [x] Phase 5: accounts and extras (cash book, journal vouchers, trial balance, profit report, period lock, CSV backup, nightly pg_dump script)
 - [x] Phase 6: challans (CHN voucher), transfers list, bardana (BRD voucher when billed), reports 6, 7, 9, 12–15
-- [ ] Later: migration review screens (6450 reassignment, near-duplicate masters, profit differences)
+- [x] Review screens after the migration `/review`: move old 6450 rows to the right accounts (JV per date), merge near-duplicate parties/areas/products (pg_trgm), mark profit differences as checked
