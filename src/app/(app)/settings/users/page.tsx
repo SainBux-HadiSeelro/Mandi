@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { requireUser } from "@/server/auth";
 import { getT } from "@/server/lang";
 import { listUsers } from "@/server/users";
@@ -10,7 +11,7 @@ export default async function UsersPage() {
   const rows = await listUsers(user);
   return (
     <>
-      <div className="toolbar"><h1 className="grow">{t("users")}</h1><Link className="btn" href="/settings/users/new">{t("add")}</Link></div>
+      <div className="toolbar"><h1 className="grow">{t("users")}</h1><Link className="btn" href="/settings/users/new"><Icon name="plus" />{t("add")}</Link></div>
       <div className="table-wrap">
         <table>
           <thead><tr><th>{t("username")}</th><th>{t("name")}</th><th>{t("role")}</th><th>{t("status")}</th></tr></thead>
