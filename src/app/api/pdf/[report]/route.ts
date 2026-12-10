@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { can, type Permission } from "@/lib/permissions";
+import { businessToday } from "@/lib/rules";
 import { currentUser } from "@/server/auth";
 import { pdfAvailable, renderPdf } from "@/server/pdf";
 import { REPORTS, type ReportName } from "@/server/reports";
@@ -21,6 +22,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ repo
   const token = await signShare(name, p, 60_000);
   const pdf = await renderPdf(`${req.nextUrl.origin}/print/${name}?token=${encodeURIComponent(token)}`);
   return new NextResponse(new Uint8Array(pdf), {
-    headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="${name}-${Object.values(p).filter(Boolean).join("-")}.pdf"` },
+    headers: { "content-type": "application/pdf", "content-disposition": `inline; filename="${name}-${Object.values(p).filter(Boolean).join("-") || businessToday()}.pdf"` },
   });
 }
