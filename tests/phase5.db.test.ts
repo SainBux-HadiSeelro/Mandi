@@ -2,12 +2,12 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { unzipSync, strFromU8 } from "fflate";
 import pg from "pg";
 import { beforeAll, expect, it } from "vitest";
 import type { Actor } from "@/server/actor";
-import { backupZip, cashBook, createJournal, profitReport, trialBalance, updateSettings } from "@/server/accounts-reports";
+import { cashBook, createJournal, profitReport, trialBalance, updateSettings } from "@/server/accounts-reports";
 import { pool } from "@/server/db-core";
+import { REPORTS, tableReport } from "@/server/reports";
 import { saveMaster } from "@/server/masters";
 import { finalizeSummary, saveSummaryDraft } from "@/server/summaries";
 import { createMoneyVoucher } from "@/server/vouchers";
@@ -82,12 +82,19 @@ describeDb("Phase 5: accounts and extras (spec 08)", () => {
     }
   });
 
-  it("admin backup zip has one CSV per table and no password hashes", async () => {
-    await expect(backupZip(acct)).rejects.toThrow(/Not allowed/);
-    const files = unzipSync(await backupZip(admin));
-    expect(Object.keys(files)).toEqual(expect.arrayContaining(["summaries.csv", "ledger_entries.csv", "vouchers.csv", "parties.csv"]));
-    const users = strFromU8(files["users.csv"]!);
-    expect(users).not.toMatch(/password_hash|\$2[aby]\$/);
+  it("backup PDF report is admin-only and lists balances that match the trial balance", async () => {
+    expect(REPORTS.backup.perm).toBe("admin");
+    const r = (await tableReport(pool(), "backup", { as_of: "2099-12-31" }, "2099-12-31"))!;
+    expect(r.title).toBe("data_backup");
+    const [tb, customers, suppliers] = r.sections;
+    expect(tb!.total!.debit).toBe(tb!.total!.credit);
+    const ar = tb!.groups[0]!.rows.find((x) => x.code === "1040");
+    const arBal = ar ? Number(ar.debit) - Number(ar.credit) : 0;
+    expect(Number(customers!.total!.balance)).toBeCloseTo(arBal, 2);
+    const ap = tb!.groups[0]!.rows.find((x) => x.code === "2000");
+    const apBal = ap ? Number(ap.credit) - Number(ap.debit) : 0;
+    expect(Number(suppliers!.total!.balance)).toBeCloseTo(apBal, 2);
+    expect(r.meta.find(([k]) => k === "summaries")).toBeTruthy();
   });
 
   it("a nightly pg_dump backup restores into an empty database and the trial balance matches", async () => {

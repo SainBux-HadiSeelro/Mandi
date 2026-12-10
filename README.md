@@ -37,8 +37,10 @@ which runs inside WSL (Ubuntu).
 
 ## Backups
 
-`scripts/backup.sh` makes a full `pg_dump` and keeps 30 days; schedule it nightly and copy the folder off the PC.
-Admins can also download a zip of CSVs from Settings.
+`scripts/backup.sh` (Linux) and `scripts/backup-windows.bat` (Windows) make a full `pg_dump` into `backups/` and keep
+30 days; schedule one nightly (cron, or Windows Task Scheduler) and copy the folder off the PC. That file is the one
+to restore from. Settings → *Backup (PDF)* gives a readable copy: record counts, trial balance, every customer and
+supplier balance, and bardana with parties.
 
 ## Tests
 

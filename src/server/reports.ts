@@ -8,11 +8,11 @@ import { one, q } from "./db-core";
 import { partyBalance } from "./ledger";
 import { statement, type Kind } from "./statements";
 import {
-  bardanaBalanceReport, challanSheet, labourTransport, payablesByArea, rateList, receivablesByArea, summaryRegister, unpostedSummaries,
+  backupReport, bardanaBalanceReport, challanSheet, labourTransport, payablesByArea, rateList, receivablesByArea, summaryRegister, unpostedSummaries,
   type TableReport,
 } from "./reports-extra";
 
-export const TABLE_REPORTS = ["receivables", "payables", "register", "challan", "ratelist", "unposted", "labour", "bardana"] as const;
+export const TABLE_REPORTS = ["receivables", "payables", "register", "challan", "ratelist", "unposted", "labour", "bardana", "backup"] as const;
 export type TableReportName = (typeof TABLE_REPORTS)[number];
 export const isTableReport = (r: string): r is TableReportName => (TABLE_REPORTS as readonly string[]).includes(r);
 
@@ -29,6 +29,7 @@ export async function tableReport(db: Db, name: TableReportName, p: Record<strin
     case "unposted": return unpostedSummaries(db, p.from || "2000-01-01", to, today);
     case "labour": return labourTransport(db, from, to);
     case "bardana": return bardanaBalanceReport(db, asOf);
+    case "backup": return backupReport(db, asOf);
   }
 }
 
@@ -45,6 +46,7 @@ export const REPORTS = {
   unposted: { perm: "reports.bills", params: ["from", "to"] },
   labour: { perm: "reports.all", params: ["from", "to"] },
   bardana: { perm: "reports.bills", params: ["as_of"] },
+  backup: { perm: "admin", params: ["as_of"] },
 } as const;
 export type ReportName = keyof typeof REPORTS;
 

@@ -35,3 +35,6 @@ staging/
 *.accdb
 *.ldb
 migration-report*.md
+
+# Database backups
+backups/

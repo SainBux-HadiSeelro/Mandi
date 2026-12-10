@@ -17,7 +17,7 @@ export default async function SettingsPage() {
       <SettingsForm values={s ?? {}} L={labels(lang)} />
       <div className="actions">
         <Link className="btn secondary" href="/settings/users"><Icon name="parties" />{t("users")}</Link>
-        <a className="btn secondary" href="/api/export/backup"><Icon name="backup" />{t("backup")}</a>
+        <a className="btn secondary" href="/api/pdf/backup" target="_blank" rel="noreferrer"><Icon name="pdf" />{t("backup")}</a>
       </div>
     </>
   );
