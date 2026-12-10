@@ -3,7 +3,6 @@
  * Spec 02 §2.6–2.8, spec 04 §4.8–4.9 and §4.12, spec 06 reports 8, 10, 11.
  */
 import { z } from "zod";
-import { strToU8, zipSync } from "fflate";
 import { d, money, type VoucherDraft } from "@/lib/rules";
 import { requirePermission } from "@/lib/permissions";
 import { fieldErrorsOf, zDate, zId, zMoney, zRequiredId, zText } from "@/lib/validation";
@@ -133,39 +132,4 @@ export async function updateSettings(actor: Actor, input: unknown) {
       [s.firm_name_ur, s.firm_name_en, s.address_ur, s.address_en, s.bill_header, s.bill_footer, s.locked_until], c);
     await audit(c, actor.id, "update", "settings", 1, before, after);
   });
-}
-
-/* ---------------- backup (spec 05 §5.6) ---------------- */
-
-const BACKUP_TABLES = [
-  "users", "audit_log", "regions", "areas", "localities", "categories", "packings", "products", "product_prices", "parties",
-  "supplier_product_rates", "accounts", "vouchers", "ledger_entries", "challans", "summaries", "summary_lines",
-  "summary_line_splits", "transfers", "challan_summaries", "settings", "number_counters", "id_map",
-];
-
-function csvCell(v: unknown): string {
-  if (v === null || v === undefined) return "";
-  const s = v instanceof Date ? v.toISOString() : typeof v === "object" ? JSON.stringify(v) : String(v);
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-/** One CSV per table in a zip. Password hashes and the share secret are left out. */
-export async function backupZip(actor: Actor): Promise<Uint8Array> {
-  requirePermission(actor.role, "admin");
-  const files: Record<string, Uint8Array> = {};
-  const c = await pool().connect();
-  try {
-    await c.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
-    for (const t of BACKUP_TABLES) {
-      const res = await c.query(`SELECT * FROM ${t} ORDER BY 1`);
-      const cols = res.fields.map((f) => f.name).filter((n) => n !== "password_hash" && n !== "share_secret" && n !== "logo");
-      const lines = [cols.join(","), ...res.rows.map((r) => cols.map((k) => csvCell(r[k])).join(","))];
-      files[`${t}.csv`] = strToU8("﻿" + lines.join("\r\n") + "\r\n");
-    }
-    await c.query("COMMIT");
-  } finally {
-    c.release();
-  }
-  await audit(pool(), actor.id, "create", "backup", null, null, { tables: BACKUP_TABLES.length });
-  return zipSync(files, { level: 6 });
 }

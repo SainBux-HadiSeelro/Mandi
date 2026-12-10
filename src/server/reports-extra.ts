@@ -181,3 +181,53 @@ export async function bardanaBalanceReport(db: Db, asOf: string): Promise<TableR
       groups: [...groups.values()] }],
   };
 }
+
+/**
+ * Readable backup for paper or PDF (Settings → backup): record counts, trial balance,
+ * every customer and supplier balance, and bardana with parties. The restorable
+ * backup is the nightly pg_dump (scripts/backup.sh, scripts/backup-windows.bat).
+ */
+export async function backupReport(db: Db, asOf: string): Promise<TableReport> {
+  const counts = await one<Record<string, string>>(
+    `SELECT (SELECT count(*) FROM summaries)::text AS summaries, (SELECT count(*) FROM summaries WHERE status = 'final')::text AS final,
+            (SELECT count(*) FROM challans)::text AS challans, (SELECT count(*) FROM vouchers)::text AS vouchers,
+            (SELECT count(*) FROM parties)::text AS parties, (SELECT count(*) FROM products)::text AS products,
+            (SELECT count(*) FROM areas)::text AS areas, (SELECT count(*) FROM accounts)::text AS accounts`, [], db);
+  const tb = await q<{ code: string; name: string; debit: string; credit: string }>(
+    `SELECT a.code, a.name, GREATEST(SUM(le.debit - le.credit), 0)::numeric(14,2)::text AS debit,
+            GREATEST(SUM(le.credit - le.debit), 0)::numeric(14,2)::text AS credit
+     FROM ledger_entries le JOIN accounts a ON a.id = le.account_id
+     WHERE le.date <= $1 GROUP BY a.code, a.name HAVING SUM(le.debit - le.credit) <> 0 ORDER BY a.code`, [asOf], db);
+  const partyBalances = (code: string, sign: string) => q<{ area: string; party: string; phone: string | null; balance: string }>(
+    `SELECT COALESCE(a.name, '—') AS area, p.name AS party, COALESCE(p.mobile, p.phone) AS phone,
+            sum(${sign})::numeric(14,2)::text AS balance
+     FROM ledger_entries le JOIN accounts ac ON ac.id = le.account_id AND ac.code = $2
+     JOIN parties p ON p.id = le.party_id LEFT JOIN areas a ON a.id = p.area_id
+     WHERE le.date <= $1 GROUP BY a.name, p.id, p.name HAVING sum(le.debit - le.credit) <> 0 ORDER BY 1, 2`, [asOf, code], db);
+  const byArea = (rows: { area: string; party: string; phone: string | null; balance: string }[]) => {
+    const groups = new Map<string, TableGroup>();
+    for (const r of rows) {
+      if (!groups.has(r.area)) groups.set(r.area, { title: r.area, rows: [] });
+      groups.get(r.area)!.rows.push({ party: r.party, phone: r.phone, balance: r.balance });
+    }
+    for (const g of groups.values()) g.total = { balance: sum(g.rows, "balance") };
+    return [...groups.values()];
+  };
+  const partyCols: Col[] = [{ key: "party", label: "party" }, { key: "phone", label: "phone", ltr: true }, { key: "balance", label: "balance", num: true }];
+  const customers = byArea(await partyBalances("1040", "le.debit - le.credit"));
+  const suppliers = byArea(await partyBalances("2000", "le.credit - le.debit"));
+  const bardana = (await bardanaBalanceReport(db, asOf)).sections[0]!;
+  const c = counts ?? {};
+  return {
+    title: "data_backup",
+    meta: [["as_of", asOf], ["summaries", c.summaries ?? "0"], ["final", c.final ?? "0"], ["challans", c.challans ?? "0"], ["vouchers", c.vouchers ?? "0"],
+      ["parties", c.parties ?? "0"], ["products", c.products ?? "0"], ["areas", c.areas ?? "0"], ["accounts", c.accounts ?? "0"]],
+    sections: [
+      { heading: "trial_balance", columns: [{ key: "code", label: "code", ltr: true }, { key: "name", label: "account" }, { key: "debit", label: "debit", num: true }, { key: "credit", label: "credit", num: true }],
+        groups: [{ rows: tb }], total: { debit: sum(tb, "debit"), credit: sum(tb, "credit") } },
+      { heading: "customer_balances", columns: partyCols, groups: customers, total: { balance: sum(customers.flatMap((g) => g.rows), "balance") } },
+      { heading: "supplier_balances", columns: partyCols, groups: suppliers, total: { balance: sum(suppliers.flatMap((g) => g.rows), "balance") } },
+      { ...bardana, heading: "bardana_balance" },
+    ],
+  };
+}
