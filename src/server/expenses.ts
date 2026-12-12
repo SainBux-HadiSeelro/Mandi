@@ -9,12 +9,13 @@ import { q, type Db } from "./db-core";
 export interface ExpenseRow { id: string; date: string; voucher_id: number; voucher_no: string; type: string; account: string; description: string | null; amount: string }
 export interface ExpenseHead { account_id: number; account: string; amount: string }
 
-const EXPENSE_ACCOUNTS = "a.type IN (6, 8) AND NOT a.is_cash AND NOT a.is_control";
+// 6450 holds old unsorted postings (Review → 6450 moves them to real heads), so it is left out here.
+const EXPENSE_ACCOUNTS = "a.type IN (6, 8) AND NOT a.is_cash AND NOT a.is_control AND a.code <> '6450'";
 
 export async function expenseHeads(db: Db) {
   return q<{ value: number; label: string }>(
     `SELECT a.id AS value, a.code || ' ' || a.name AS label FROM accounts a
-     WHERE a.active AND ${EXPENSE_ACCOUNTS} AND a.code <> '6450' ORDER BY a.code`, [], db);
+     WHERE a.active AND ${EXPENSE_ACCOUNTS} ORDER BY a.code`, [], db);
 }
 
 export async function expenses(db: Db, f: { from: string; to: string; account: number | null }) {

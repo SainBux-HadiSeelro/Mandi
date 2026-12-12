@@ -13,7 +13,7 @@ describeDb("Expenses screen", () => {
     const rent = await accountId("6100"), salaries = await accountId("6110");
     const heads = await expenseHeads(pool());
     expect(heads.map((h) => h.value)).toEqual(expect.arrayContaining([rent]));
-    expect(heads.some((h) => h.label.startsWith("1004"))).toBe(false);
+    expect(heads.some((h) => h.label.startsWith("1004") || h.label.startsWith("6450"))).toBe(false);
 
     await createMoneyVoucher(acct, { kind: "EXP", date: "2034-03-05", amount: "1200", expense_account_id: String(rent), narration: "rent" });
     const v = await createMoneyVoucher(acct, { kind: "EXP", date: "2034-03-06", amount: "300", expense_account_id: String(salaries) });
@@ -28,6 +28,10 @@ describeDb("Expenses screen", () => {
     expect(onlyRent.total).toBe("1200.00");
 
     await reverseVoucher(admin, v.id, "wrong amount");
+    // Old unsorted 6450 postings stay out of the expense totals until reviewed.
+    await createMoneyVoucher(acct, { kind: "EXP", date: "2034-03-07", amount: "50", expense_account_id: String(await accountId("6450")) }).catch(() => undefined);
+    expect((await expenses(pool(), { from: "2034-03-01", to: "2034-03-31", account: null })).total).toBe("1200.00");
+
     const after = await expenses(pool(), { from: "2034-01-01", to: "2034-12-31", account: salaries });
     expect(after.total).toBe("0.00");
   });
