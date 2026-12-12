@@ -31,17 +31,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     ...(can(user.role, "admin") ? [{ href: "/settings", label: t("settings"), icon: "settings", color: "#475569" }] satisfies NavItem[] : []),
   ];
   return (
-    <>
-      <header className="topbar">
+    <div className="shell">
+      <aside className="side">
         <Link href="/dashboard" className="brand"><span className="brand-mark"><Icon name="products" size={20} /></span>{t("app_name")}</Link>
-        <span className="who"><Icon name="user" size={16} />{user.name} · {t(`role_${user.role}`)}</span>
-        <LangSwitch lang={lang} label={t("language")} />
-        <form action={logoutAction}>
-          <button type="submit" className="link"><Icon name="logout" size={16} />{t("logout")}</button>
-        </form>
-      </header>
-      <NavBar items={items} />
+        <div className="side-tools">
+          <span className="who"><Icon name="user" size={16} />{user.name} · {t(`role_${user.role}`)}</span>
+          <LangSwitch lang={lang} label={t("language")} />
+          <form action={logoutAction}>
+            <button type="submit" className="link"><Icon name="logout" size={16} />{t("logout")}</button>
+          </form>
+        </div>
+        <NavBar items={items} />
+      </aside>
       <main>{children}</main>
-    </>
+    </div>
   );
 }
