@@ -42,12 +42,12 @@ export type IconName = keyof typeof PATHS;
 /** Icons that point a direction and should mirror in Urdu (RTL). */
 const FLIP: ReadonlySet<IconName> = new Set(["logout", "transfer"]);
 
-export function Icon({ name, size = 18, className }: { name: IconName; size?: number; className?: string }) {
+export function Icon({ name, size = 20, className }: { name: IconName; size?: number; className?: string }) {
   return (
     <svg
       className={`icon${FLIP.has(name) ? " flip" : ""}${className ? ` ${className}` : ""}`}
       width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"
+      strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"
     >
       <path d={PATHS[name]} />
     </svg>

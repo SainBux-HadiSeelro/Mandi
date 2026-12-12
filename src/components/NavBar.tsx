@@ -18,7 +18,7 @@ export function NavBar({ items }: { items: NavItem[] }) {
       {items.map((i) => (
         <Link key={i.href} href={i.href} className={i.href === active ? "active" : undefined}
           style={{ "--c": i.color } as React.CSSProperties} aria-current={i.href === active ? "page" : undefined}>
-          <span className="nav-icon"><Icon name={i.icon} size={16} /></span>
+          <span className="nav-icon"><Icon name={i.icon} size={22} /></span>
           <span>{i.label}</span>
         </Link>
       ))}

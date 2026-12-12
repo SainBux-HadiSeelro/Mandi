@@ -11,7 +11,7 @@ export default async function LoginPage() {
   return (
     <main className="login">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h1 style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}><span className="login-logo"><Icon name="products" size={26} /></span>{t("app_name")}</h1>
+        <h1 style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}><span className="login-logo"><Icon name="products" size={30} /></span>{t("app_name")}</h1>
         <LangSwitch lang={lang} label={t("language")} />
       </div>
       <LoginForm
