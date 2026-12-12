@@ -57,17 +57,18 @@ h2 { font-size: 1.1rem; margin: 1.25rem 0 0.5rem; display: flex; align-items: ce
 
 @media (min-width: 900px) {
   .shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
-  .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; grid-template-columns: 1fr; grid-template-rows: auto auto 1fr;
-    grid-template-areas: "brand" "tools" "nav"; align-items: stretch;
+  .side { position: sticky; top: 0; height: 100vh; overflow: hidden; grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand" "nav" "tools"; align-items: stretch;
     background: linear-gradient(180deg, #0f766e 0%, #0e7490 50%, #1d4ed8 100%); box-shadow: none; }
   .brand { padding: 0.9rem 1rem 0.4rem; }
-  .nav { flex-direction: column; flex-wrap: nowrap; gap: 0.15rem; padding: 0.6rem 0.5rem; background: none; border: none; }
+  .nav { flex-direction: column; flex-wrap: nowrap; gap: 0.15rem; padding: 0.6rem 0.5rem; background: none; border: none; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.35) transparent; }
   .side .nav a, [dir="rtl"] .side .nav a { color: #fff; padding: 0.25rem 0.45rem; border-radius: 14px; gap: 0.6rem; font-size: 1.02rem; }
   .side .nav a:hover { background: rgba(255, 255, 255, 0.14); border-color: transparent; }
   .side .nav a.active { background: #fff; color: var(--c); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
   .side .nav a.active .nav-icon { background: var(--c); }
   .nav-icon { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3), 0 4px 10px -3px rgba(0, 0, 0, 0.35); }
-  .side-tools { justify-content: flex-start; gap: 0.2rem 0.9rem; padding: 0.2rem 1rem 0.7rem; border-bottom: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.88rem; }
+  .brand { border-bottom: 1px solid rgba(255, 255, 255, 0.18); padding-bottom: 0.8rem; }
+  .side-tools { justify-content: flex-start; gap: 0.3rem 0.9rem; padding: 0.7rem 1rem 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.18); background: rgba(0, 0, 0, 0.12); font-size: 0.9rem; }
   .side-tools .who { flex-basis: 100%; }
   main { margin: 0; max-width: 1200px; width: 100%; }
 }
