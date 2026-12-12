@@ -14,7 +14,7 @@ export default async function AccountsPage() {
     id: number; code: string; name: string; type: number; report_group: string | null;
     is_control: boolean; is_cash: boolean; active: boolean;
   }>("SELECT id, code, name, type, report_group, is_control, is_cash, active FROM accounts ORDER BY code");
-  const canEdit = can(user.role, "accounts.edit");
+  const canEdit = can(user, "accounts.edit");
   return (
     <>
       <div className="toolbar"><h1 className="grow">{t("accounts")}</h1>{canEdit && <Link className="btn" href="/accounts/new"><Icon name="plus" />{t("add")}</Link>}</div>

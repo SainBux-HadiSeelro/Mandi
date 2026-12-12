@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, ROLES, requirePermission, type Permission } from "@/lib/permissions";
+import { can, GRANTABLE, homeFor, roleDefaults, ROLES, requirePermission, type Permission } from "@/lib/permissions";
 
 // Spec 02 §2.10 table, row by row.
 const EXPECTED: Record<Permission, string[]> = {
@@ -29,5 +29,30 @@ describe("permissions (2.10)", () => {
   });
   it("no role means no access", () => {
     expect(can(null, "masters.view")).toBe(false);
+  });
+});
+
+describe("per-user permissions chosen by the owner", () => {
+  it("a saved list replaces the role defaults", () => {
+    const u = { role: "data_entry" as const, perms: ["reports.all"] };
+    expect(can(u, "reports.all")).toBe(true);
+    expect(can(u, "summary.draft")).toBe(false);
+    expect(can(u, "masters.view")).toBe(false);
+  });
+  it("no list means role defaults", () => {
+    expect(can({ role: "accountant", perms: null }, "vouchers.write")).toBe(true);
+  });
+  it("admin can never be granted, and admins keep everything", () => {
+    expect(can({ role: "viewer", perms: ["admin"] }, "admin")).toBe(false);
+    expect(can({ role: "admin", perms: [] }, "reverse")).toBe(true);
+    expect(GRANTABLE).not.toContain("admin");
+  });
+  it("roleDefaults match the table", () => {
+    for (const r of ROLES) for (const p of GRANTABLE) expect(roleDefaults(r).includes(p)).toBe(can(r, p));
+  });
+  it("homeFor sends users to the first page they may open", () => {
+    expect(homeFor({ role: "viewer", perms: ["reports.bills"] })).toBe("/reports");
+    expect(homeFor({ role: "viewer", perms: [] })).toBeNull();
+    expect(homeFor("admin")).toBe("/dashboard");
   });
 });

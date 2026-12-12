@@ -84,7 +84,7 @@ export default async function SummaryPage({ params }: { params: Promise<{ id: st
         suppliers={suppliers}
         products={products}
         parties={parties}
-        can={{ draft: can(user.role, "summary.draft"), finalize: can(user.role, "summary.finalize"), reverse: can(user.role, "reverse") }}
+        can={{ draft: can(user, "summary.draft"), finalize: can(user, "summary.finalize"), reverse: can(user, "reverse") }}
         L={labels(lang)}
       />
     </>

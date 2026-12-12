@@ -30,14 +30,14 @@ export default async function ProductsPage({ searchParams }: { searchParams: SP 
      ${where} ORDER BY p.active DESC, p.name_ur LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params,
   );
-  const canEdit = can(user.role, "masters.edit");
+  const canEdit = can(user, "masters.edit");
   return (
     <>
       <h1>{t("products")}</h1>
       <form className="toolbar">
         <div className="field grow"><label>{t("search")}</label><input name="q" defaultValue={filters.q} /></div>
         <button type="submit" className="secondary">{t("search")}</button>
-        {can(user.role, "masters.add") && <Link className="btn" href="/products/new">{t("add")}</Link>}
+        {can(user, "masters.add") && <Link className="btn" href="/products/new">{t("add")}</Link>}
       </form>
       <div className="table-wrap">
         <table>

@@ -54,7 +54,7 @@ export default async function RatesPage({ searchParams }: { searchParams: SP }) 
           mode={tab}
           ownerId={ownerId}
           rows={rows}
-          canSave={can(user.role, "masters.add")}
+          canSave={can(user, "masters.add")}
           labels={{
             product: t("product"),
             a: tab === "area" ? t("rate") : t("local_freight"),

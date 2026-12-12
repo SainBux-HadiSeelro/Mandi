@@ -55,7 +55,7 @@ export default async function ChallanPage({ params, searchParams }: { params: Pr
         initial={header}
         candidates={candidates}
         selected={selected}
-        can={{ draft: can(user.role, "summary.draft"), finalize: can(user.role, "summary.finalize"), reverse: can(user.role, "reverse") }}
+        can={{ draft: can(user, "summary.draft"), finalize: can(user, "summary.finalize"), reverse: can(user, "reverse") }}
         L={labels(lang)}
       />
     </>

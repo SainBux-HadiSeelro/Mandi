@@ -100,7 +100,7 @@ const transferInputs = (t: Parsed["transfers"]): TransferInput[] =>
 
 /** Saves a draft (new or existing): header, lines, splits and transfers; totals recomputed on the server. */
 export async function saveSummaryDraft(actor: Actor, input: unknown): Promise<{ id: number; summary_no: string }> {
-  requirePermission(actor.role, "summary.draft");
+  requirePermission(actor, "summary.draft");
   const s = parse(input);
   const totals = computeSummary(s, lineInputs(s.lines), transferInputs(s.transfers));
 
@@ -213,7 +213,7 @@ export async function loadSummary(db: Db, id: number, lock = false): Promise<Loa
 }
 
 export async function getSummary(actor: Actor, id: number) {
-  requirePermission(actor.role, "summary.view");
+  requirePermission(actor, "summary.view");
   return loadSummary(pool(), id);
 }
 
@@ -255,13 +255,13 @@ async function finalizeIn(c: Db, actor: Actor, id: number): Promise<{ voucher_no
 
 /** Recompute, check, post one balanced SUM voucher and lock the summary, all in one transaction. */
 export async function finalizeSummary(actor: Actor, id: number) {
-  requirePermission(actor.role, "summary.finalize");
+  requirePermission(actor, "summary.finalize");
   return tx((c) => finalizeIn(c, actor, id));
 }
 
 /** Finalize every draft of a date; each summary gets its own voucher and its own transaction. */
 export async function finalizeSummariesForDate(actor: Actor, date: string) {
-  requirePermission(actor.role, "summary.finalize");
+  requirePermission(actor, "summary.finalize");
   const drafts = await q<{ id: number; summary_no: string }>(
     "SELECT id, summary_no FROM summaries WHERE date = $1 AND status <> 'final' ORDER BY id",
     [date],
@@ -280,7 +280,7 @@ export async function finalizeSummariesForDate(actor: Actor, date: string) {
 
 /** Admin: mirror voucher (debit and credit swapped, linked by reverses_id), summary back to draft. */
 export async function reverseSummary(actor: Actor, id: number, reason: string) {
-  requirePermission(actor.role, "reverse");
+  requirePermission(actor, "reverse");
   if (!reason?.trim()) throw new AppError("وجہ لکھیں / Give a reason", { reason: "ضروری ہے / Required" });
   return tx(async (c) => {
     const h = await one<{ status: string; voucher_id: number | null; summary_no: string }>(
@@ -304,7 +304,7 @@ export async function reverseSummary(actor: Actor, id: number, reason: string) {
 
 /** Deletes a draft that was never posted. */
 export async function deleteSummaryDraft(actor: Actor, id: number) {
-  requirePermission(actor.role, "summary.draft");
+  requirePermission(actor, "summary.draft");
   await tx(async (c) => {
     const before = await one<{ status: string }>("SELECT * FROM summaries WHERE id = $1 FOR UPDATE", [id], c);
     if (!before) throw new AppError("سمری نہیں ملی / Summary not found");

@@ -26,7 +26,7 @@ export async function freightMarginBetween(from: string, to: string): Promise<st
 }
 
 export async function dashboard(actor: Actor) {
-  requirePermission(actor.role, "summary.view");
+  requirePermission(actor, "summary.view");
   const today = businessToday();
   const monthStart = `${today.slice(0, 7)}-01`;
   const yearStart = `${today.slice(0, 4)}-01-01`;

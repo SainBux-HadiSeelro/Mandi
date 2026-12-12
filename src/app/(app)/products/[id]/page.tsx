@@ -26,7 +26,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     },
     { name: "muqadmi", label: t("muqadmi"), kind: "money" },
   ];
-  const readOnly = isNew ? !can(user.role, "masters.add") : !can(user.role, "masters.edit");
+  const readOnly = isNew ? !can(user, "masters.add") : !can(user, "masters.edit");
   return (
     <>
       <h1>{t("products")} · {isNew ? t("add") : String(row.name_ur)}</h1>

@@ -18,7 +18,7 @@ export default async function CashBookPage({ searchParams }: { searchParams: SP 
   const cb = await cashBook(user, date);
   const prev = new Date(`${date}T00:00:00Z`); prev.setUTCDate(prev.getUTCDate() - 1);
   const next = new Date(`${date}T00:00:00Z`); next.setUTCDate(next.getUTCDate() + 1);
-  const canWrite = can(user.role, "vouchers.write");
+  const canWrite = can(user, "vouchers.write");
   const [parties, expenseAccounts, cashAccounts] = canWrite
     ? await Promise.all([
         q<{ value: number; label: string }>("SELECT id AS value, name AS label FROM parties WHERE active ORDER BY name"),

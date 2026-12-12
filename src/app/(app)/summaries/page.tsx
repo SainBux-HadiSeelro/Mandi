@@ -48,7 +48,7 @@ export default async function SummariesPage({ searchParams }: { searchParams: SP
     <>
       <div className="toolbar">
         <h1 className="grow">{t("summaries")}</h1>
-        {can(user.role, "summary.draft") && <Link className="btn" href="/summaries/new"><Icon name="plus" />{t("new_summary")}</Link>}
+        {can(user, "summary.draft") && <Link className="btn" href="/summaries/new"><Icon name="plus" />{t("new_summary")}</Link>}
       </div>
       <form className="toolbar">
         <div className="field"><label>{t("date_from")}</label><input type="date" name="from" defaultValue={f.from} /></div>
@@ -72,7 +72,7 @@ export default async function SummariesPage({ searchParams }: { searchParams: SP
         <div className="field"><label>{t("van_no")}</label><input name="van" defaultValue={f.van} dir="ltr" /></div>
         <button type="submit" className="secondary">{t("search")}</button>
       </form>
-      {can(user.role, "summary.finalize") && f.from && f.from === f.to && (
+      {can(user, "summary.finalize") && f.from && f.from === f.to && (
         <div className="toolbar"><FinalizeDate date={f.from} label={t("finalize_date")} /></div>
       )}
       <div className="table-wrap">

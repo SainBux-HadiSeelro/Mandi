@@ -15,7 +15,7 @@ import { postVoucher } from "./ledger";
 /* ---------------- cash book (report 8) ---------------- */
 
 export async function cashBook(actor: Actor, date: string) {
-  requirePermission(actor.role, "reports.all");
+  requirePermission(actor, "reports.all");
   const opening = await one<{ bal: string }>(
     `SELECT COALESCE(SUM(le.debit - le.credit), 0)::numeric(14,2)::text AS bal
      FROM ledger_entries le JOIN accounts a ON a.id = le.account_id WHERE a.is_cash AND le.date < $1`, [date]);
@@ -35,7 +35,7 @@ export async function cashBook(actor: Actor, date: string) {
 /* ---------------- trial balance (report 11) ---------------- */
 
 export async function trialBalance(actor: Actor, asOf: string) {
-  requirePermission(actor.role, "reports.all");
+  requirePermission(actor, "reports.all");
   const rows = await q<{ code: string; name: string; type: number; debit: string; credit: string }>(
     `SELECT a.code, a.name, a.type,
        GREATEST(SUM(le.debit - le.credit), 0)::numeric(14,2)::text AS debit,
@@ -52,7 +52,7 @@ export async function trialBalance(actor: Actor, asOf: string) {
 /* ---------------- profit report (report 10) ---------------- */
 
 export async function profitReport(actor: Actor, from: string, to: string, groupBy: "day" | "month" | "year") {
-  requirePermission(actor.role, "reports.all");
+  requirePermission(actor, "reports.all");
   const unit = { day: "day", month: "month", year: "year" }[groupBy];
   const periods = await q<{ period: string; summaries: number; qty: string; sale: string; margin: string; net: string }>(
     `WITH m AS (
@@ -92,7 +92,7 @@ export const journalSchema = z.object({
 });
 
 export async function createJournal(actor: Actor, input: unknown) {
-  requirePermission(actor.role, "vouchers.write");
+  requirePermission(actor, "vouchers.write");
   const r = journalSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   const j = r.data;
@@ -120,7 +120,7 @@ export const settingsSchema = z.object({
 });
 
 export async function updateSettings(actor: Actor, input: unknown) {
-  requirePermission(actor.role, "admin");
+  requirePermission(actor, "admin");
   const r = settingsSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   const s = r.data;

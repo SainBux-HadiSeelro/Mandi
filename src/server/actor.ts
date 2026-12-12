@@ -6,4 +6,6 @@ export interface Actor {
   role: Role;
   name: string;
   username: string;
+  /** Owner-chosen permissions; null/undefined = the role's defaults. */
+  perms?: string[] | null;
 }

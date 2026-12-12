@@ -37,7 +37,7 @@ export default async function PartyPage({ params }: { params: Promise<{ id: stri
     { name: "default_mazdoori", label: t("default_mazdoori"), kind: "money" },
     { name: "business_type", label: t("business_type") },
   ];
-  const readOnly = isNew ? !can(user.role, "masters.add") : !can(user.role, "masters.edit");
+  const readOnly = isNew ? !can(user, "masters.add") : !can(user, "masters.edit");
 
   return (
     <>

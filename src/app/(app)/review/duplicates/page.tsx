@@ -29,7 +29,7 @@ export default async function DuplicatesPage({ searchParams }: { searchParams: S
         <table>
           <thead><tr><th>{t("score")}</th><th>{t("keep")}</th><th>{t("keep")}</th><th></th></tr></thead>
           <tbody>
-            {pairs.map((p) => <MergeRow key={`${p.a_id}-${p.b_id}`} kind={kind} pair={p} canMerge={can(user.role, "admin")} L={L} />)}
+            {pairs.map((p) => <MergeRow key={`${p.a_id}-${p.b_id}`} kind={kind} pair={p} canMerge={can(user, "admin")} L={L} />)}
             {pairs.length === 0 && <tr><td colSpan={4}>{t("no_rows")}</td></tr>}
           </tbody>
         </table>

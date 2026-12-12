@@ -30,7 +30,7 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
   } else {
     const user = await currentUser();
     if (!user) redirect("/login");
-    if (!can(user.role, REPORTS[name].perm as Permission)) notFound();
+    if (!can(user, REPORTS[name].perm as Permission)) notFound();
     p = Object.fromEntries(REPORTS[name].params.map((k) => [k, one(sp[k])]));
     printedBy = user.name;
   }

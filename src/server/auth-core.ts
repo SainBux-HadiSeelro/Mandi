@@ -29,7 +29,7 @@ export type LoginResult =
 export async function login(username: string, password: string): Promise<LoginResult> {
   return tx(async (c) => {
     const u = await one<{
-      id: number; username: string; name: string; password_hash: string; role: Role;
+      id: number; username: string; name: string; password_hash: string; role: Role; permissions: string[] | null;
       active: boolean; failed_logins: number; locked_until: Date | null;
     }>("SELECT * FROM users WHERE lower(username) = lower($1) FOR UPDATE", [username.trim()], c);
     if (!u || !u.active) {
@@ -54,14 +54,14 @@ export async function login(username: string, password: string): Promise<LoginRe
       hashToken(token), u.id, expiresAt,
     ]);
     await audit(c, u.id, "login", "users", u.id);
-    return { ok: true, token, expiresAt, user: { id: u.id, role: u.role, name: u.name, username: u.username } } as const;
+    return { ok: true, token, expiresAt, user: { id: u.id, role: u.role, name: u.name, username: u.username, perms: u.permissions } } as const;
   });
 }
 
 export async function userForToken(token: string | undefined | null): Promise<Actor | null> {
   if (!token) return null;
   const u = await one<Actor>(
-    `SELECT u.id, u.role, u.name, u.username FROM sessions s JOIN users u ON u.id = s.user_id
+    `SELECT u.id, u.role, u.name, u.username, u.permissions AS perms FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`,
     [hashToken(token)],
   );

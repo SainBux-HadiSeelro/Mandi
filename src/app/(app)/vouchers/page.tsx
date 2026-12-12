@@ -22,7 +22,7 @@ export default async function VouchersPage({ searchParams }: { searchParams: SP 
      FROM vouchers v WHERE ($1::text IS NULL OR v.type = $1) AND ($2::date IS NULL OR v.date >= $2) AND ($3::date IS NULL OR v.date <= $3)
      ORDER BY v.date DESC, v.id DESC LIMIT $4 OFFSET $5`,
     [f.type ?? null, f.from ?? null, f.to ?? null, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE]);
-  const canWrite = can(user.role, "vouchers.write");
+  const canWrite = can(user, "vouchers.write");
   const [accounts, parties] = canWrite
     ? await Promise.all([
         q<{ value: number; label: string; control: boolean }>("SELECT id AS value, code || ' ' || name AS label, is_control AS control FROM accounts WHERE active ORDER BY code"),

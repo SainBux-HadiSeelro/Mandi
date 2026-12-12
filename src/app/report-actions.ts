@@ -34,7 +34,7 @@ export async function whatsappShareAction(report: string, params: Record<string,
   return run(async () => {
     if (!(report in REPORTS)) throw new Error("unknown report");
     const name = report as ReportName;
-    if (!can(u.role, REPORTS[name].perm as Permission)) throw new Error("Not allowed");
+    if (!can(u, REPORTS[name].perm as Permission)) throw new Error("Not allowed");
     const p = Object.fromEntries(REPORTS[name].params.map((k) => [k, params[k] ?? ""]));
     const link = `${await baseUrl()}/api/share/${await signShare(name, p)}`;
     let phone: string | null = null;

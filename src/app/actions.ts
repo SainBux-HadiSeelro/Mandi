@@ -98,7 +98,7 @@ export async function saveSupplierRatesAction(rows: unknown[]): Promise<Result<n
 
 export async function saveUserAction(_prev: FormState, fd: FormData): Promise<FormState> {
   const u = await actor();
-  const r = await run(() => saveUser(u, formToObject(fd)));
+  const r = await run(() => saveUser(u, { ...formToObject(fd), perms: fd.getAll("perms").map(String) }));
   if (r.ok) revalidatePath("/settings/users");
   return r;
 }
