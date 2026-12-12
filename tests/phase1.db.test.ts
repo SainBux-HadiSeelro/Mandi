@@ -155,4 +155,21 @@ describeDb("Phase 1: foundation (spec 08)", () => {
     const logs = await pool().query("SELECT after_json::text AS j FROM audit_log WHERE table_name = 'users' AND record_id = $1", [id]);
     for (const l of logs.rows) expect(String(l.j)).not.toMatch(/password_hash/);
   });
+
+  it("owner picks exactly which options a user gets; changes apply on the next request", async () => {
+    const id = await saveUser(users.admin, { username: "clerk2", name: "Clerk 2", role: "data_entry", active: "on", password: "long-enough-2", perms: ["reports.all"] });
+    const res = await login("clerk2", "long-enough-2");
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const u = (await userForToken(res.token))!;
+    expect(u.perms).toEqual(["reports.all"]);
+    await expect(saveMaster(u, "regions", { name: "Nope" })).rejects.toThrow(/Not allowed/);
+    await saveUser(users.admin, { id: String(id), username: "clerk2", name: "Clerk 2", role: "data_entry", active: "on", password: "", perms: ["masters.view", "masters.add"] });
+    const u2 = (await userForToken(res.token))!;
+    expect(await saveMaster(u2, "regions", { name: "Allowed now" })).toBeGreaterThan(0);
+    await expect(saveUser(users.admin, { id: String(id), username: "clerk2", name: "Clerk 2", role: "data_entry", active: "on", password: "", perms: ["admin"] })).rejects.toThrow();
+    // An owner account never stores a list: it always has full access.
+    await saveUser(users.admin, { id: String(id), username: "clerk2", name: "Clerk 2", role: "admin", active: "on", password: "", perms: [] });
+    expect((await one<{ permissions: string[] | null }>("SELECT permissions FROM users WHERE id = $1", [id]))!.permissions).toBeNull();
+  });
 });

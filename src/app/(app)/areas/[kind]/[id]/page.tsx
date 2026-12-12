@@ -35,7 +35,7 @@ export default async function PlacePage({ params }: { params: Promise<{ kind: st
   } else {
     fields = [{ name: "name", label: t("name"), required: true }];
   }
-  const readOnly = isNew ? !can(user.role, "masters.add") : !can(user.role, "masters.edit");
+  const readOnly = isNew ? !can(user, "masters.add") : !can(user, "masters.edit");
   const title = { regions: t("regions"), areas: t("areas"), localities: t("localities") }[table];
   return (
     <>

@@ -35,7 +35,7 @@ async function cashAccount(db: Db, id: number | null): Promise<number> {
  * EXP: Dr an expense account (never a cash or control account), Cr cash/bank.
  */
 export async function createMoneyVoucher(actor: Actor, input: unknown): Promise<{ id: number; voucher_no: string }> {
-  requirePermission(actor.role, "vouchers.write");
+  requirePermission(actor, "vouchers.write");
   const r = moneyVoucherSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   const i = r.data;
@@ -68,7 +68,7 @@ export async function createMoneyVoucher(actor: Actor, input: unknown): Promise<
 
 /** Admin: mirror any voucher that is not a summary's (those go through reverseSummary). */
 export async function reverseVoucher(actor: Actor, id: number, reason: string) {
-  requirePermission(actor.role, "reverse");
+  requirePermission(actor, "reverse");
   if (!reason?.trim()) throw new AppError("وجہ لکھیں / Give a reason", { reason: "Required" });
   return tx(async (c) => {
     const h = await one<{ type: string; source_summary_id: number | null; reverses_id: number | null }>(

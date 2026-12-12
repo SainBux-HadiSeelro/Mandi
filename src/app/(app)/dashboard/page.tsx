@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
-import { can } from "@/lib/permissions";
+import { redirect } from "next/navigation";
+import { can, homeFor } from "@/lib/permissions";
 import { requireUser } from "@/server/auth";
 import { dashboard, whatsappLink } from "@/server/dashboard";
 import { getT } from "@/server/lang";
@@ -10,19 +11,26 @@ const tone = (c: string) => ({ "--c": c }) as React.CSSProperties;
 const Badge = ({ icon }: { icon: IconName }) => <span className="stat-icon"><Icon name={icon} size={26} /></span>;
 
 export default async function Dashboard() {
-  const user = await requireUser("summary.view");
+  const user = await requireUser();
   const { t } = await getT();
+  if (!can(user, "summary.view")) {
+    const home = homeFor(user);
+    if (home && home !== "/dashboard") redirect(home);
+    return <><h1>{t("dashboard")}</h1><div className="msg error">{t("no_permissions")}</div></>;
+  }
   const d = await dashboard(user);
+  // Cash, balances and profit are money figures: only for users allowed "all reports".
+  const money = can(user, "reports.all");
   return (
     <>
       <h1>{t("dashboard")}</h1>
-      {can(user.role, "summary.draft") && (
+      {can(user, "summary.draft") && (
         <div className="quick">
           <Link className="btn" href="/summaries/new" style={tone("#2563eb")}><Icon name="plus" />{t("new_summary")}</Link>
           <Link className="btn" href="/challans/new" style={tone("#ea580c")}><Icon name="challan" />{t("new_challan")}</Link>
           <Link className="btn" href="/bardana" style={tone("#a16207")}><Icon name="bardana" />{t("bardana")}</Link>
-          {can(user.role, "vouchers.write") && <Link className="btn" href="/expenses" style={tone("#e11d48")}><Icon name="expense" />{t("new_expense")}</Link>}
-          <Link className="btn" href="/reports" style={tone("#9333ea")}><Icon name="reports" />{t("reports")}</Link>
+          {can(user, "vouchers.write") && can(user, "reports.all") && <Link className="btn" href="/expenses" style={tone("#e11d48")}><Icon name="expense" />{t("new_expense")}</Link>}
+          {can(user, "reports.bills") && <Link className="btn" href="/reports" style={tone("#9333ea")}><Icon name="reports" />{t("reports")}</Link>}
         </div>
       )}
       <div className="cards">
@@ -38,10 +46,13 @@ export default async function Dashboard() {
           <div className="value num">{d.drafts.n}</div>
           {d.drafts.old > 0 && <div className="num" style={{ color: "var(--danger)" }}>{t("old_drafts")}: {d.drafts.old}</div>}
         </Link>
+        {money && <>
         <div className="stat" style={tone("#059669")}><Badge icon="wallet" /><div className="label">{t("cash_in_hand")}</div><div className="value num">{n(d.balances.cash)}</div></div>
         <div className="stat" style={tone("#0891b2")}><Badge icon="receivable" /><div className="label">{t("receivable")}</div><div className="value num">{n(d.balances.ar)}</div></div>
         <div className="stat" style={tone("#db2777")}><Badge icon="payable" /><div className="label">{t("payable")}</div><div className="value num">{n(d.balances.ap)}</div></div>
+        </>}
       </div>
+      {money && <>
       <div className="cards">
         <div className="stat" style={tone("#7c3aed")}><Badge icon="challan" /><div className="label">{t("freight_margin")} · {t("this_month")}</div><div className="value num">{n(d.monthMargin)}</div></div>
         <div className="stat" style={tone("#16a34a")}><Badge icon="profit" /><div className="label">{t("net_profit")} · {t("this_month")}</div><div className="value num">{n(d.monthNet)}</div></div>
@@ -67,6 +78,7 @@ export default async function Dashboard() {
           </tbody>
         </table>
       </div>
+      </>}
     </>
   );
 }

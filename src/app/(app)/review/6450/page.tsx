@@ -35,7 +35,7 @@ export default async function Review6450Page({ searchParams }: { searchParams: S
         <button type="submit" className="secondary">{t("search")}</button>
       </form>
       <p><b className="num">{n(total.n)}</b> · {t("debit")} <span className="num">{n(total.debit)}</span> · {t("credit")} <span className="num">{n(total.credit)}</span></p>
-      <Reassign rows={rows.slice(0, SIZE)} accounts={accounts} parties={parties} canWrite={can(user.role, "vouchers.write")} L={labels(lang)} />
+      <Reassign rows={rows.slice(0, SIZE)} accounts={accounts} parties={parties} canWrite={can(user, "vouchers.write")} L={labels(lang)} />
       <Pager page={page} hasNext={rows.length > SIZE} params={f} labels={{ next: t("next"), prev: t("prev"), page: t("page") }} />
     </>
   );

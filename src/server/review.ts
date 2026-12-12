@@ -56,7 +56,7 @@ export const reassignSchema = z.object({
  * date, each row mirrored off 6450 onto the target. A row moves only once.
  */
 export async function reassign6450(actor: Actor, input: unknown): Promise<{ vouchers: string[]; moved: number }> {
-  requirePermission(actor.role, "vouchers.write");
+  requirePermission(actor, "vouchers.write");
   const r = reassignSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   const i = r.data;
@@ -156,7 +156,7 @@ export const mergeSchema = z.object({ kind: z.enum(["party", "area", "product"])
  * The old record becomes inactive with merged_into_id set.
  */
 export async function mergeRecords(actor: Actor, input: unknown): Promise<{ voucher_no: string | null }> {
-  requirePermission(actor.role, "admin");
+  requirePermission(actor, "admin");
   const r = mergeSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   const { kind, from_id, into_id } = r.data;
@@ -242,7 +242,7 @@ export async function profitDiffs(db: Db, f: { open?: boolean; limit?: number; o
 export const profitReviewSchema = z.object({ summary_ids: z.array(z.coerce.number().int().positive()).min(1), note: zText(500) });
 
 export async function markProfitReviewed(actor: Actor, input: unknown): Promise<{ marked: number }> {
-  requirePermission(actor.role, "vouchers.write");
+  requirePermission(actor, "vouchers.write");
   const r = profitReviewSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   return tx(async (c) => {

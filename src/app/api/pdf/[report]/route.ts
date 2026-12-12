@@ -13,7 +13,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ repo
   const name = report as ReportName;
   const user = await currentUser();
   if (!user) return new NextResponse("Login required", { status: 401 });
-  if (!can(user.role, REPORTS[name].perm as Permission)) return new NextResponse("Not allowed", { status: 403 });
+  if (!can(user, REPORTS[name].perm as Permission)) return new NextResponse("Not allowed", { status: 403 });
   const p = Object.fromEntries(REPORTS[name].params.map((k) => [k, req.nextUrl.searchParams.get(k) ?? ""]));
   if (!pdfAvailable()) {
     // No server Chrome: open the print page, where the browser saves it as PDF.

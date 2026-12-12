@@ -31,7 +31,7 @@ export default async function AccountPage({ params }: { params: Promise<{ id: st
     <>
       <h1>{t("accounts")} · {isNew ? t("add") : `${row.code} ${row.name}`}</h1>
       <MasterForm fields={fields} values={row} action={saveMasterAction.bind(null, "accounts")} backHref="/accounts"
-        saveLabel={t("save")} cancelLabel={t("cancel")} savedLabel={t("saved")} readOnly={!can(user.role, "accounts.edit")} />
+        saveLabel={t("save")} cancelLabel={t("cancel")} savedLabel={t("saved")} readOnly={!can(user, "accounts.edit")} />
     </>
   );
 }

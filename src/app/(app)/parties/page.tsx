@@ -40,7 +40,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
     params,
   );
   const areas = await areaOptions();
-  const canEdit = can(user.role, "masters.edit");
+  const canEdit = can(user, "masters.edit");
 
   return (
     <>
@@ -63,7 +63,7 @@ export default async function PartiesPage({ searchParams }: { searchParams: SP }
           </select>
         </div>
         <button type="submit" className="secondary">{t("search")}</button>
-        {can(user.role, "masters.add") && <Link className="btn" href="/parties/new">{t("add")}</Link>}
+        {can(user, "masters.add") && <Link className="btn" href="/parties/new">{t("add")}</Link>}
       </form>
       <div className="table-wrap">
         <table>

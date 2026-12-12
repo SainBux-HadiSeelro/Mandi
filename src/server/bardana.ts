@@ -49,13 +49,13 @@ export function buildBardanaVoucher(
 }
 
 export async function saveBardanaMove(actor: Actor, input: unknown): Promise<{ id: number; move_no: string; voucher_no: string | null }> {
-  requirePermission(actor.role, "summary.draft");
+  requirePermission(actor, "summary.draft");
   const r = bardanaMoveSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   const i = r.data;
   const amount = bardanaAmount(i.lines);
   // Billing posts to the ledger, so it needs the posting permission.
-  if (d(amount).gt(0)) requirePermission(actor.role, "summary.finalize");
+  if (d(amount).gt(0)) requirePermission(actor, "summary.finalize");
   return tx(async (c) => {
     const year = Number(i.date.slice(0, 4));
     const moveNo = `BR-${year}-${String(await nextCounter(c, "BR", year)).padStart(4, "0")}`;
@@ -79,7 +79,7 @@ export async function saveBardanaMove(actor: Actor, input: unknown): Promise<{ i
 }
 
 export async function cancelBardanaMove(actor: Actor, id: number, reason: string) {
-  requirePermission(actor.role, "reverse");
+  requirePermission(actor, "reverse");
   if (!reason?.trim()) throw new AppError("وجہ لکھیں / Give a reason", { reason: "Required" });
   return tx(async (c) => {
     const m = await one<{ status: string; voucher_id: number | null; move_no: string }>("SELECT status, voucher_id, move_no FROM bardana_moves WHERE id = $1 FOR UPDATE", [id], c);

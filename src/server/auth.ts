@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { requirePermission, type Permission } from "@/lib/permissions";
+import { can, type Permission } from "@/lib/permissions";
 import type { Actor } from "./actor";
 import { userForToken } from "./auth-core";
 
@@ -12,10 +12,10 @@ export async function currentUser(): Promise<Actor | null> {
   return userForToken(jar.get(SESSION_COOKIE)?.value);
 }
 
-/** For pages: redirect to /login when signed out; throw when the role lacks the permission. */
+/** For pages: redirect to /login when signed out, and to a friendly notice when the owner has not allowed this page. */
 export async function requireUser(p?: Permission): Promise<Actor> {
   const u = await currentUser();
   if (!u) redirect("/login");
-  if (p) requirePermission(u.role, p);
+  if (p && !can(u, p)) redirect("/no-access");
   return u;
 }

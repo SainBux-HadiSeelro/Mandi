@@ -32,7 +32,7 @@ export default async function BardanaPage({ searchParams }: { searchParams: SP }
         <h1 className="grow">{t("bardana")}</h1>
         <ReportButtons report="bardana" params={{ as_of: today }} labels={{ view: t("bardana_balance"), pdf: t("pdf"), whatsapp: t("whatsapp_send") }} />
       </div>
-      {can(user.role, "summary.draft") && <BardanaForm date={today} parties={parties} items={items} canBill={can(user.role, "summary.finalize")} L={L} />}
+      {can(user, "summary.draft") && <BardanaForm date={today} parties={parties} items={items} canBill={can(user, "summary.finalize")} L={L} />}
       <form className="toolbar">
         <div className="field"><label>{t("date_from")}</label><input type="date" name="from" defaultValue={from} /></div>
         <div className="field"><label>{t("date_to")}</label><input type="date" name="to" defaultValue={to} /></div>
@@ -49,7 +49,7 @@ export default async function BardanaPage({ searchParams }: { searchParams: SP }
                 <td dir="ltr">{m.move_no}</td><td className="num">{m.date}</td><td>{m.party}</td>
                 <td>{t(m.direction === "out" ? "bardana_out" : "bardana_in")}</td><td>{m.items}</td>
                 <td className="num">{Number(m.amount) ? n(m.amount) : ""}</td><td dir="ltr">{m.voucher_no}</td><td>{m.remarks}</td>
-                <td>{m.status === "cancelled" ? t("cancelled") : can(user.role, "reverse") && <CancelMove id={m.id} L={L} />}</td>
+                <td>{m.status === "cancelled" ? t("cancelled") : can(user, "reverse") && <CancelMove id={m.id} L={L} />}</td>
               </tr>
             ))}
             {moves.length === 0 && <tr><td colSpan={9}>{t("no_rows")}</td></tr>}

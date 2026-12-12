@@ -229,3 +229,13 @@ button.pill-btn:hover:not(:disabled) { filter: none; border-color: var(--brand);
   html[data-theme="dark"] .side .nav a:hover { background: rgba(255, 255, 255, 0.08); }
   html[data-theme="dark"] .side .nav a.active { background: #e2e8f0; color: color-mix(in srgb, var(--c) 80%, #000); }
 }
+
+/* User permissions */
+.perm-title { margin: 1.2rem 0 .3rem; font-size: 1.1rem; }
+.perm-groups { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: .6rem 0 1rem; }
+.perm-group { border: 1px solid var(--line, #e5e7eb); border-radius: 12px; padding: .6rem .8rem; }
+.perm-group h3 { margin: 0 0 .4rem; font-size: 1rem; }
+.perm { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; cursor: pointer; }
+.perm input { width: 1.15rem; height: 1.15rem; }
+.perm-list { max-width: 460px; }
+.chip { display: inline-block; margin: 2px; padding: 1px 8px; border-radius: 999px; font-size: .8rem; background: rgba(15,118,110,.12); }

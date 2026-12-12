@@ -29,7 +29,7 @@ export default async function ProfitReviewPage({ searchParams }: { searchParams:
         <button type="submit" className="secondary">{t("search")}</button>
       </form>
       <p><b className="num">{n(total.n)}</b> · {t("difference")} <span className="num">{n(total.diff)}</span></p>
-      <ProfitList rows={rows.slice(0, SIZE)} canWrite={can(user.role, "vouchers.write")} L={labels(lang)} />
+      <ProfitList rows={rows.slice(0, SIZE)} canWrite={can(user, "vouchers.write")} L={labels(lang)} />
       <Pager page={page} hasNext={rows.length > SIZE} params={f} labels={{ next: t("next"), prev: t("prev"), page: t("page") }} />
     </>
   );

@@ -26,7 +26,7 @@ export default async function KhataPage({ params, searchParams }: { params: Prom
   const st = await statement(pool(), id, kind, from, to);
   if (!st) notFound();
   const cash = await q<{ value: number; label: string }>("SELECT id AS value, code || ' ' || name AS label FROM accounts WHERE is_cash AND active ORDER BY code");
-  const canPay = can(user.role, "vouchers.write");
+  const canPay = can(user, "vouchers.write");
   const today = businessToday();
   const L = { date: t("date"), amount: t("amount"), cash: t("cash_account"), narration: t("narration"), save: t("save"), saved: t("saved") };
 

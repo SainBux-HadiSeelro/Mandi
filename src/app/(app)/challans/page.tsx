@@ -26,7 +26,7 @@ export default async function ChallansPage({ searchParams }: { searchParams: SP 
     <>
       <div className="toolbar">
         <h1 className="grow">{t("challans")}</h1>
-        {can(user.role, "summary.draft") && <Link className="btn" href="/challans/new"><Icon name="plus" />{t("new_challan")}</Link>}
+        {can(user, "summary.draft") && <Link className="btn" href="/challans/new"><Icon name="plus" />{t("new_challan")}</Link>}
       </div>
       <form className="toolbar">
         <div className="field"><label>{t("date_from")}</label><input type="date" name="from" defaultValue={f.from ?? ""} /></div>

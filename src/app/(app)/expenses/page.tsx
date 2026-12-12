@@ -27,7 +27,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: SP 
     q<{ value: number; label: string }>("SELECT id AS value, code || ' ' || name AS label FROM accounts WHERE active AND is_cash ORDER BY code"),
     expenses(db, { from, to, account }),
   ]);
-  const canWrite = can(user.role, "vouchers.write");
+  const canWrite = can(user, "vouchers.write");
   return (
     <>
       <h1>{t("expenses")}</h1>

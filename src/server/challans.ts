@@ -90,7 +90,7 @@ export async function candidateSummaries(db: Db, date: string, van: string | nul
 }
 
 export async function saveChallanDraft(actor: Actor, input: unknown): Promise<{ id: number; challan_no: string }> {
-  requirePermission(actor.role, "summary.draft");
+  requirePermission(actor, "summary.draft");
   const r = challanSchema.safeParse(input);
   if (!r.success) throw new AppError("فارم میں غلطیاں ہیں / Please fix the form", fieldErrorsOf(r.error));
   const i = r.data;
@@ -144,7 +144,7 @@ export async function saveChallanDraft(actor: Actor, input: unknown): Promise<{ 
 }
 
 export async function finalizeChallan(actor: Actor, id: number): Promise<{ voucher_no: string | null }> {
-  requirePermission(actor.role, "summary.finalize");
+  requirePermission(actor, "summary.finalize");
   return tx(async (c) => {
     const ch = await loadChallan(c, id, true);
     if (!ch) throw new AppError("چالان نہیں ملا / Challan not found");
@@ -172,7 +172,7 @@ export async function finalizeChallan(actor: Actor, id: number): Promise<{ vouch
 }
 
 export async function reverseChallan(actor: Actor, id: number, reason: string) {
-  requirePermission(actor.role, "reverse");
+  requirePermission(actor, "reverse");
   if (!reason?.trim()) throw new AppError("وجہ لکھیں / Give a reason", { reason: "Required" });
   return tx(async (c) => {
     const h = await one<ChallanHeader>("SELECT * FROM challans WHERE id = $1 FOR UPDATE", [id], c);
@@ -192,7 +192,7 @@ export async function reverseChallan(actor: Actor, id: number, reason: string) {
 }
 
 export async function deleteChallanDraft(actor: Actor, id: number) {
-  requirePermission(actor.role, "summary.draft");
+  requirePermission(actor, "summary.draft");
   await tx(async (c) => {
     const before = await one<ChallanHeader>("SELECT * FROM challans WHERE id = $1 FOR UPDATE", [id], c);
     if (!before) throw new AppError("چالان نہیں ملا / Challan not found");
@@ -206,6 +206,6 @@ export async function deleteChallanDraft(actor: Actor, id: number) {
 }
 
 export async function getChallan(actor: Actor, id: number) {
-  requirePermission(actor.role, "summary.view");
+  requirePermission(actor, "summary.view");
   return loadChallan(pool(), id);
 }

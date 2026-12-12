@@ -118,9 +118,9 @@ async function upsert(db: Db, actor: Actor, table: MasterTable, row: Record<stri
 /** Add or edit one master row. Returns its id. */
 export async function saveMaster(actor: Actor, table: MasterTable, input: unknown): Promise<number> {
   const cfg = MASTER_TABLES[table];
-  requirePermission(actor.role, cfg.add);
+  requirePermission(actor, cfg.add);
   const row = parse(cfg.schema, input) as Record<string, unknown> & { id: number | null };
-  requirePermission(actor.role, row.id ? cfg.edit : cfg.add);
+  requirePermission(actor, row.id ? cfg.edit : cfg.add);
   return tx(async (c) => {
     if (table === "accounts") await checkAccount(c, row as z.infer<typeof accountSchema>);
     return upsert(c, actor, table, row);
@@ -155,7 +155,7 @@ async function checkAccount(c: Db, a: z.infer<typeof accountSchema>) {
 /** Deactivate or reactivate. Always allowed for editors, even with entries. */
 export async function setActive(actor: Actor, table: MasterTable, id: number, active: boolean): Promise<void> {
   const cfg = MASTER_TABLES[table];
-  requirePermission(actor.role, cfg.edit);
+  requirePermission(actor, cfg.edit);
   await tx(async (c) => {
     const before = await one(`SELECT * FROM ${table} WHERE id = $1 FOR UPDATE`, [id], c);
     if (!before) throw new AppError("ریکارڈ نہیں ملا / Record not found");
@@ -171,7 +171,7 @@ export async function setActive(actor: Actor, table: MasterTable, id: number, ac
  */
 export async function deleteMaster(actor: Actor, table: MasterTable, id: number): Promise<void> {
   const cfg = MASTER_TABLES[table];
-  requirePermission(actor.role, cfg.edit);
+  requirePermission(actor, cfg.edit);
   await tx(async (c) => {
     const before = await one(`SELECT * FROM ${table} WHERE id = $1 FOR UPDATE`, [id], c);
     if (!before) throw new AppError("ریکارڈ نہیں ملا / Record not found");
@@ -198,7 +198,7 @@ export const supplierRateSchema = z.object({
 
 /** Save many area × product rates at once (the rates grid). Data entry may add new cells, not change existing ones. */
 export async function saveProductPrices(actor: Actor, rows: unknown[]): Promise<number> {
-  requirePermission(actor.role, "masters.add");
+  requirePermission(actor, "masters.add");
   const parsed = rows.map((r) => parse(productPriceSchema, r));
   return tx(async (c) => {
     let n = 0;
@@ -210,7 +210,7 @@ export async function saveProductPrices(actor: Actor, rows: unknown[]): Promise<
       );
       if (before) {
         if (before.rate === r.rate && before.incentive === r.incentive) continue;
-        requirePermission(actor.role, "masters.edit");
+        requirePermission(actor, "masters.edit");
         const after = await one("UPDATE product_prices SET rate = $2, incentive = $3 WHERE id = $1 RETURNING *", [before.id, r.rate, r.incentive], c);
         await audit(c, actor.id, "update", "product_prices", before.id, before, after);
       } else {
@@ -228,7 +228,7 @@ export async function saveProductPrices(actor: Actor, rows: unknown[]): Promise<
 }
 
 export async function saveSupplierRates(actor: Actor, rows: unknown[]): Promise<number> {
-  requirePermission(actor.role, "masters.add");
+  requirePermission(actor, "masters.add");
   const parsed = rows.map((r) => parse(supplierRateSchema, r));
   return tx(async (c) => {
     let n = 0;
@@ -240,7 +240,7 @@ export async function saveSupplierRates(actor: Actor, rows: unknown[]): Promise<
       );
       if (before) {
         if (before.local_freight === r.local_freight && before.mazdoori === r.mazdoori) continue;
-        requirePermission(actor.role, "masters.edit");
+        requirePermission(actor, "masters.edit");
         const after = await one(
           "UPDATE supplier_product_rates SET local_freight = $2, mazdoori = $3 WHERE id = $1 RETURNING *",
           [before.id, r.local_freight, r.mazdoori],
@@ -268,7 +268,7 @@ export async function saveSupplierRates(actor: Actor, rows: unknown[]): Promise<
  * falling back to the supplier's defaults.
  */
 export async function getLineDefaults(actor: Actor, areaId: number, productId: number, supplierId?: number | null) {
-  requirePermission(actor.role, "summary.draft");
+  requirePermission(actor, "summary.draft");
   const price = await one<{ rate: string; incentive: string }>(
     "SELECT rate, incentive FROM product_prices WHERE area_id = $1 AND product_id = $2",
     [areaId, productId],

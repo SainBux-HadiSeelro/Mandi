@@ -15,8 +15,8 @@ export default async function AreasPage() {
       "SELECT a.id, a.code, a.name, r.name AS region, a.active FROM areas a LEFT JOIN regions r ON r.id = a.region_id ORDER BY a.active DESC, a.name"),
     q<{ id: number; name: string; active: boolean }>("SELECT id, name, active FROM localities ORDER BY active DESC, name"),
   ]);
-  const canAdd = can(user.role, "masters.add");
-  const canEdit = can(user.role, "masters.edit");
+  const canAdd = can(user, "masters.add");
+  const canEdit = can(user, "masters.edit");
   const labels = { activate: t("activate"), deactivate: t("deactivate"), delete: t("delete") };
   return (
     <>
