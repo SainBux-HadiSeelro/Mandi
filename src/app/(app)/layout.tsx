@@ -5,11 +5,13 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { NavBar, type NavItem } from "@/components/NavBar";
 import { can } from "@/lib/permissions";
 import { requireUser } from "@/server/auth";
-import { getT } from "@/server/lang";
+import { getT, getTheme } from "@/server/lang";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const { lang, t } = await getT();
+  const theme = await getTheme();
   const all = can(user.role, "reports.all");
   const items: NavItem[] = [
     { href: "/dashboard", label: t("dashboard"), icon: "dashboard", color: "#0f766e" },
@@ -37,14 +39,19 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/dashboard" className="brand"><span className="brand-mark"><Icon name="products" size={26} /></span>{t("app_name")}</Link>
         <div className="side-tools">
           <span className="who"><Icon name="user" size={18} />{user.name} · {t(`role_${user.role}`)}</span>
-          <LangSwitch lang={lang} label={t("language")} />
           <form action={logoutAction}>
             <button type="submit" className="link"><Icon name="logout" size={18} />{t("logout")}</button>
           </form>
         </div>
         <NavBar items={items} />
       </aside>
-      <main>{children}</main>
+      <main>
+        <div className="topline">
+          <LangSwitch lang={lang} label={t("language")} />
+          <ThemeToggle initial={theme} labels={{ dark: t("dark_mode"), light: t("light_mode") }} />
+        </div>
+        {children}
+      </main>
     </div>
   );
 }
