@@ -35,6 +35,7 @@ const PATHS = {
   backup: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
   search: `${c(10.5, 10.5, 6.5)}M15.5 15.5 21 21`,
   save: "M5 3h11l3 3v15H5zM8 3v5h7V3M8 21v-7h8v7",
+  expense: `M4 4h16v6H4z${c(12, 7, 1.4)}M12 13v8M8.5 17.5 12 21l3.5-3.5`,
 } as const;
 
 export type IconName = keyof typeof PATHS;

@@ -24,6 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/accounts", label: t("accounts"), icon: "accounts", color: "#4f46e5" },
     ...(all ? [
       { href: "/cashbook", label: t("cashbook"), icon: "cashbook", color: "#059669" },
+      { href: "/expenses", label: t("expenses"), icon: "expense", color: "#e11d48" },
       { href: "/vouchers", label: t("vouchers"), icon: "vouchers", color: "#0891b2" },
     ] satisfies NavItem[] : []),
     { href: "/reports", label: t("reports"), icon: "reports", color: "#9333ea" },
