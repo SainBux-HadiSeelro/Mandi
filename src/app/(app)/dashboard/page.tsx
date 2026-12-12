@@ -21,6 +21,7 @@ export default async function Dashboard() {
           <Link className="btn" href="/summaries/new" style={tone("#2563eb")}><Icon name="plus" />{t("new_summary")}</Link>
           <Link className="btn" href="/challans/new" style={tone("#ea580c")}><Icon name="challan" />{t("new_challan")}</Link>
           <Link className="btn" href="/bardana" style={tone("#a16207")}><Icon name="bardana" />{t("bardana")}</Link>
+          {can(user.role, "vouchers.write") && <Link className="btn" href="/expenses" style={tone("#e11d48")}><Icon name="expense" />{t("new_expense")}</Link>}
           <Link className="btn" href="/reports" style={tone("#9333ea")}><Icon name="reports" />{t("reports")}</Link>
         </div>
       )}
