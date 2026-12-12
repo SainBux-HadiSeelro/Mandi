@@ -28,7 +28,7 @@ export default async function ReportsPage() {
         <div className="tiles">
           {list.map(([k, label, icon, color]) => (
             <Link key={k} className="tile" href={`/reports/${k}`} style={{ "--c": color } as React.CSSProperties}>
-              <span className="stat-icon"><Icon name={icon} size={20} /></span>{label}
+              <span className="stat-icon"><Icon name={icon} size={26} /></span>{label}
             </Link>
           ))}
         </div>

@@ -7,7 +7,7 @@ import { getT } from "@/server/lang";
 
 const n = (v: string | number) => Number(v).toLocaleString("en-PK", { maximumFractionDigits: 0 });
 const tone = (c: string) => ({ "--c": c }) as React.CSSProperties;
-const Badge = ({ icon }: { icon: IconName }) => <span className="stat-icon"><Icon name={icon} size={20} /></span>;
+const Badge = ({ icon }: { icon: IconName }) => <span className="stat-icon"><Icon name={icon} size={26} /></span>;
 
 export default async function Dashboard() {
   const user = await requireUser("summary.view");
@@ -58,7 +58,7 @@ export default async function Dashboard() {
                 <tr key={c.id}>
                   <td><Link href={`/parties/${c.id}`}>{c.name}</Link></td>
                   <td className="num">{n(c.balance)}</td>
-                  <td>{wa && <a className="wa" href={wa} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={16} />{t("whatsapp_reminder")}</a>}</td>
+                  <td>{wa && <a className="wa" href={wa} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={18} />{t("whatsapp_reminder")}</a>}</td>
                 </tr>
               );
             })}
