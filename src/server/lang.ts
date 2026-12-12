@@ -11,3 +11,7 @@ export async function getT() {
   const lang = await getLang();
   return { lang, t: translator(lang) };
 }
+
+export async function getTheme(): Promise<"light" | "dark"> {
+  return (await cookies()).get("mandi_theme")?.value === "dark" ? "dark" : "light";
+}

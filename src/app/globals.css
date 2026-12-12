@@ -180,3 +180,52 @@ th { padding-top: 0.55rem; padding-bottom: 0.55rem; }
   .stat .stat-icon { width: 2.5rem; height: 2.5rem; }
   .stat .value { font-size: 1.25rem; }
 }
+
+/* Language and theme buttons: top of the page, across from the app name */
+.topline { display: flex; justify-content: flex-end; gap: 0.5rem; margin-bottom: 0.5rem; }
+.pill-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.92rem;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); }
+button.pill-btn:hover:not(:disabled) { filter: none; border-color: var(--brand); color: var(--brand); }
+@media (max-width: 899px) { .topline { margin-top: -0.2rem; } }
+
+/* Dark mode (screen only; printouts stay on white) */
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b1220; --card: #121b2f; --ink: #e2e8f0; --muted: #94a3b8; --line: #24324d;
+    --brand: #14b8a6; --ok: #4ade80; --danger: #f87171; --warn: #fbbf24;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -6px rgba(0, 0, 0, 0.55);
+  }
+  html[data-theme="dark"] body { background-image: radial-gradient(circle at 100% 0, rgba(20, 184, 166, 0.12) 0, transparent 40%), radial-gradient(circle at 0 100%, rgba(37, 99, 235, 0.12) 0, transparent 40%); }
+  html[data-theme="dark"] a { color: #5eead4; }
+  html[data-theme="dark"] .btn:not(.secondary), html[data-theme="dark"] .side .brand, html[data-theme="dark"] .side-tools a { color: #fff; }
+  html[data-theme="dark"] h1 { color: #f1f5f9; }
+  html[data-theme="dark"] h2 { color: #93c5fd; }
+  html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: #0e1626; color: var(--ink); border-color: var(--line); }
+  html[data-theme="dark"] th { background: linear-gradient(180deg, #13303a, #172545); color: #99f6e4; }
+  html[data-theme="dark"] tbody tr:nth-child(even) td { background: #0f182a; }
+  html[data-theme="dark"] tbody tr:hover td { background: #15243d; }
+  html[data-theme="dark"] .card, html[data-theme="dark"] .stat, html[data-theme="dark"] .table-wrap { border-color: var(--line); }
+  html[data-theme="dark"] .stat { background-image: linear-gradient(160deg, color-mix(in srgb, var(--c, var(--brand)) 16%, var(--card)), var(--card) 65%); }
+  html[data-theme="dark"] .stat .value { color: color-mix(in srgb, var(--c, var(--ink)) 45%, #fff); }
+  html[data-theme="dark"] .tile, html[data-theme="dark"] .tile-card { background: color-mix(in srgb, var(--c) 8%, var(--card)); border-color: color-mix(in srgb, var(--c) 30%, var(--card)); }
+  html[data-theme="dark"] button.secondary, html[data-theme="dark"] .btn.secondary, html[data-theme="dark"] button.danger { background: var(--card); }
+  html[data-theme="dark"] button.secondary:hover:not(:disabled), html[data-theme="dark"] .btn.secondary:hover { background: #10302f; }
+  html[data-theme="dark"] .msg.error { background: #3b1518; }
+  html[data-theme="dark"] .msg.ok { background: #0f2e22; }
+  html[data-theme="dark"] .badge.final { background: #0f2e22; border-color: #1f5c43; }
+  html[data-theme="dark"] .badge.draft { background: #33280c; border-color: #6b5313; }
+  html[data-theme="dark"] .nav { background: rgba(14, 22, 38, 0.96); border-color: var(--line); }
+  html[data-theme="dark"] .side .nav a { color: var(--ink); }
+  html[data-theme="dark"] .side .nav a:hover { background: color-mix(in srgb, var(--c) 18%, var(--card)); border-color: transparent; }
+  html[data-theme="dark"] .side { background: linear-gradient(110deg, #0b3a37, #0b2e4f); }
+  html[data-theme="dark"] .wa, html[data-theme="dark"] button.wa-btn { color: #4ade80; }
+  html[data-theme="dark"] .stat::after { background: color-mix(in srgb, var(--c, var(--brand)) 14%, transparent); }
+}
+@media screen and (min-width: 900px) {
+  html[data-theme="dark"] .side { background: linear-gradient(180deg, #0b3a37 0%, #0c2f45 50%, #10224f 100%); }
+  html[data-theme="dark"] .nav { background: none; }
+  html[data-theme="dark"] .side .nav a { color: #e2e8f0; }
+  html[data-theme="dark"] .side .nav a:hover { background: rgba(255, 255, 255, 0.08); }
+  html[data-theme="dark"] .side .nav a.active { background: #e2e8f0; color: color-mix(in srgb, var(--c) 80%, #000); }
+}

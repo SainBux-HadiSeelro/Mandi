@@ -14,3 +14,11 @@
 .sheet .group { margin-top: 0.8rem; font-weight: 700; }
 .print-bar { display: flex; gap: 0.5rem; justify-content: center; padding: 0.5rem; background: #eef1ef; }
 @media print { .print-bar { display: none; } .sheet { padding: 0; } body { background: #fff; } }
+/* Bills stay black on white even when the app is in dark mode */
+.sheet { color: #111; }
+html[data-theme="dark"] .sheet th { background: #eee; color: #111; }
+html[data-theme="dark"] .sheet tbody tr td { background: #fff; }
+html[data-theme="dark"] .sheet tfoot td, html[data-theme="dark"] .sheet tbody tr.sub td { background: #f6f6f6; }
+html[data-theme="dark"] .sheet a { color: #111; }
+.sheet h1 { color: #111; }
+.sheet h1::after { display: none; }
