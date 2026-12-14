@@ -1,18 +1,41 @@
 /**
  * PDF from the print page, rendered by headless Chrome so Urdu Nastaliq is
- * shaped correctly (spec 06). Set CHROME_PATH to a Chrome/Chromium binary;
- * without it the app falls back to the browser's own Print → Save as PDF.
+ * shaped correctly (spec 06). Uses CHROME_PATH, or else finds Chrome or Edge
+ * in their usual places (Edge comes with every Windows 10/11 laptop). Without
+ * any of them the app falls back to the browser's own Print → Save as PDF.
  */
+import { existsSync } from "node:fs";
 import puppeteer, { type Browser } from "puppeteer-core";
 
 const g = globalThis as unknown as { __mandiBrowser?: Promise<Browser> };
 
-export const pdfAvailable = () => !!process.env.CHROME_PATH;
+const pf = process.env["ProgramFiles"] ?? "C:\\Program Files";
+const pf86 = process.env["ProgramFiles(x86)"] ?? "C:\\Program Files (x86)";
+const local = process.env["LOCALAPPDATA"] ?? "";
+const CANDIDATES = [
+  `${pf}\\Google\\Chrome\\Application\\chrome.exe`,
+  `${pf86}\\Google\\Chrome\\Application\\chrome.exe`,
+  ...(local ? [`${local}\\Google\\Chrome\\Application\\chrome.exe`] : []),
+  `${pf86}\\Microsoft\\Edge\\Application\\msedge.exe`,
+  `${pf}\\Microsoft\\Edge\\Application\\msedge.exe`,
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+];
+
+let found: string | null | undefined;
+export function chromePath(): string | null {
+  if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
+  if (found === undefined) found = CANDIDATES.find((c) => existsSync(c)) ?? null;
+  return found;
+}
+
+export const pdfAvailable = () => !!chromePath();
 
 async function browser(): Promise<Browser> {
   if (!g.__mandiBrowser) {
     g.__mandiBrowser = puppeteer.launch({
-      executablePath: process.env.CHROME_PATH,
+      executablePath: chromePath()!,
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--font-render-hinting=none"],
     });
     g.__mandiBrowser.catch(() => (g.__mandiBrowser = undefined));

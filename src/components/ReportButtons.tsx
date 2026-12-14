@@ -14,7 +14,7 @@ export function ReportButtons({ report, params, labels }: {
   return (
     <span style={{ display: "inline-flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
       <a className="btn secondary" href={`/print/${report}?${qs}`} target="_blank" rel="noreferrer"><Icon name="print" size={18} />{labels.view}</a>
-      <a className="btn secondary" href={`/api/pdf/${report}?${qs}`} target="_blank" rel="noreferrer"><Icon name="pdf" size={18} />{labels.pdf}</a>
+      <a className="btn secondary" href={`/api/pdf/${report}?${qs}`} download><Icon name="pdf" size={18} />{labels.pdf}</a>
       <button type="button" className="secondary wa-btn" disabled={pending}
         onClick={() => {
           // Open the window first (inside the click) so pop-up blockers allow it.
