@@ -15,6 +15,7 @@ export default async function SummariesPage({ searchParams }: { searchParams: SP
   const user = await requireUser("summary.view");
   const { t } = await getT();
   const sp = await searchParams;
+  const bills = can(user, "reports.bills");
   const page = pageOf(sp);
   const f = { from: str(sp.from), to: str(sp.to), area: str(sp.area), customer: str(sp.customer), status: str(sp.status), van: str(sp.van) };
 
@@ -43,11 +44,20 @@ export default async function SummariesPage({ searchParams }: { searchParams: SP
     [...p, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE],
   );
   const areas = await areaOptions();
+  // PDF of the list: the filter's dates, or else the dates of the rows on this page.
+  const shown = rows.slice(0, PAGE_SIZE);
+  const pdfParams = new URLSearchParams({
+    from: f.from || shown.at(-1)?.date || "", to: f.to || shown[0]?.date || "",
+    area: f.area ?? "", status: f.status ?? "",
+  }).toString();
 
   return (
     <>
       <div className="toolbar">
         <h1 className="grow">{t("summaries")}</h1>
+        {can(user, "reports.all") && shown.length > 0 && (
+          <a className="btn secondary" href={`/api/pdf/register?${pdfParams}`} download><Icon name="pdf" size={18} />{t("pdf")}</a>
+        )}
         {can(user, "summary.draft") && <Link className="btn" href="/summaries/new"><Icon name="plus" />{t("new_summary")}</Link>}
       </div>
       <form className="toolbar">
@@ -80,7 +90,7 @@ export default async function SummariesPage({ searchParams }: { searchParams: SP
           <thead>
             <tr>
               <th>{t("summary_no")}</th><th>{t("date")}</th><th>{t("area")}</th><th>{t("customer")}</th><th>{t("van_no")}</th>
-              <th className="num">{t("qty")}</th><th className="num">{t("sale_total")}</th><th className="num">{t("profit")}</th><th>{t("status")}</th>
+              <th className="num">{t("qty")}</th><th className="num">{t("sale_total")}</th><th className="num">{t("profit")}</th><th>{t("status")}</th>{bills && <th>{t("pdf")}</th>}
             </tr>
           </thead>
           <tbody>
@@ -95,15 +105,16 @@ export default async function SummariesPage({ searchParams }: { searchParams: SP
                 <td className="num">{n(r.sale_total)}</td>
                 <td className="num">{n(r.profit)}</td>
                 <td><span className={`badge ${r.status}`}>{t(r.status === "final" ? "final" : "draft")}</span></td>
+                {bills && <td><a href={`/api/pdf/waybill?id=${r.id}`} download title={`${t("pdf")} ${r.summary_no}`} aria-label={`${t("pdf")} ${r.summary_no}`}><Icon name="pdf" size={18} /></a></td>}
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={9} className="muted">{t("no_rows")}</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={bills ? 10 : 9} className="muted">{t("no_rows")}</td></tr>}
           </tbody>
           {totals && totals.n > 0 && (
             <tfoot>
               <tr>
                 <th colSpan={5}>{t("total")} ({totals.n})</th>
-                <th className="num">{n(totals.qty)}</th><th className="num">{n(totals.sale)}</th><th className="num">{n(totals.profit)}</th><th></th>
+                <th className="num">{n(totals.qty)}</th><th className="num">{n(totals.sale)}</th><th className="num">{n(totals.profit)}</th><th></th>{bills && <th></th>}
               </tr>
             </tfoot>
           )}
